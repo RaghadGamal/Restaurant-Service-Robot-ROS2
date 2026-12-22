@@ -6,8 +6,8 @@ import math
 
 import rclpy
 from rclpy.node import Node
-from rclpy.qos import QoSProfile, ReliabilityPolicy, DurabilityPolicy
-from std_msgs.msg import String, Float64MultiArray
+from rclpy.qos import DurabilityPolicy, QoSProfile, ReliabilityPolicy
+from std_msgs.msg import Float64MultiArray, String
 
 SQRT2 = math.sqrt(2.0)
 MOVES = [
@@ -158,7 +158,7 @@ class AStarPlanner(Node):
     # =========================================================
     def positions_callback(self, msg):
         if len(msg.data) < 10:
-            self.get_logger().warning("Expected 10 values in /positions")
+            self.get_logger().warning('Expected 10 values in /positions')
             return
 
         coords = [float(v) for v in msg.data[:10]]
@@ -185,8 +185,8 @@ class AStarPlanner(Node):
             return
 
         path = self.smooth(path)
-        waypoints = [{"x": round(p[0], 3), "y": round(p[1], 3)} for p in path]
-        self.get_logger().info(f"Generated Waypoints: {waypoints}")
+        waypoints = [{'x': round(p[0], 3), 'y': round(p[1], 3)} for p in path]
+        self.get_logger().info(f'Generated Waypoints: {waypoints}')
 
         out = String()
         out.data = json.dumps(waypoints)

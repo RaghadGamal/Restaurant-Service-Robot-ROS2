@@ -1,0 +1,56 @@
+<?xml version="1.0"?>
+<!-- Colours and helper macros used by all the other files. -->
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <!-- ================= COLOURS ================= -->
+  <material name="dress_pink"><color rgba="1.0 0.55 0.72 1"/></material>
+  <material name="light_pink"><color rgba="1.0 0.80 0.87 1"/></material>
+  <material name="white"><color rgba="1.0 1.0 1.0 1"/></material>
+  <material name="skin"><color rgba="1.0 0.87 0.78 1"/></material>
+  <material name="hair"><color rgba="0.40 0.20 0.10 1"/></material>
+  <material name="bow_red"><color rgba="0.90 0.15 0.38 1"/></material>
+  <material name="eye"><color rgba="0.12 0.08 0.22 1"/></material>
+  <material name="blush"><color rgba="1.0 0.55 0.62 1"/></material>
+  <material name="silver"><color rgba="0.80 0.80 0.85 1"/></material>
+  <material name="black"><color rgba="0.05 0.05 0.05 1"/></material>
+  <material name="coffee"><color rgba="0.35 0.20 0.10 1"/></material>
+  <material name="cake"><color rgba="1.0 0.70 0.80 1"/></material>
+
+  <!-- ================= SHAPE MACROS =================
+       One line per shape instead of six, e.g.
+       <xacro:sphere_visual xyz="0 0 1" radius="0.1" material="white"/> -->
+
+  <xacro:macro name="sphere_visual" params="xyz radius material">
+    <visual>
+      <origin xyz="${xyz}" rpy="0 0 0"/>
+      <geometry><sphere radius="${radius}"/></geometry>
+      <material name="${material}"/>
+    </visual>
+  </xacro:macro>
+
+  <xacro:macro name="cylinder_visual" params="xyz radius length material rpy:='0 0 0'">
+    <visual>
+      <origin xyz="${xyz}" rpy="${rpy}"/>
+      <geometry><cylinder radius="${radius}" length="${length}"/></geometry>
+      <material name="${material}"/>
+    </visual>
+  </xacro:macro>
+
+  <xacro:macro name="box_visual" params="xyz size material rpy:='0 0 0'">
+    <visual>
+      <origin xyz="${xyz}" rpy="${rpy}"/>
+      <geometry><box size="${size}"/></geometry>
+      <material name="${material}"/>
+    </visual>
+  </xacro:macro>
+
+  <!-- inertia of a link (all products of inertia are zero for these shapes) -->
+  <xacro:macro name="inertial" params="mass ixx iyy izz xyz:='0 0 0'">
+    <inertial>
+      <origin xyz="${xyz}"/>
+      <mass value="${mass}"/>
+      <inertia ixx="${ixx}" ixy="0" ixz="0" iyy="${iyy}" iyz="0" izz="${izz}"/>
+    </inertial>
+  </xacro:macro>
+
+</robot>

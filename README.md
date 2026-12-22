@@ -19,19 +19,20 @@ Built with **ROS 2 Jazzy** and **Gazebo Harmonic**.
 
 ## What's in the project
 
-### The restaurant world (`worlds/car.world`)
+### The restaurant world (`restaurant_gazebo`)
 - A 16 × 14 m room with **9 numbered tables** in a 3 × 3 grid. Each table has 4 chairs, plates and a number sign.
 - A kitchen with a **serving counter**, where the robot picks up orders. The robot's home is the yellow pad in front of it, at (0, 0).
 - Walls, a glass door, a window, plants, paintings and ceiling lights.
 - Each table has one **box collision** that the lidar can see, so the robot sees the table as one solid obstacle and not just thin legs.
 
-### The robot (`urdf/car.urdf`)
+### The robot (`waiter_robot_description`)
 - A humanoid waitress on a wheeled base: ruffled dress, apron, twin tails and a serving tray with coffee and cake.
+- Written in **xacro**, split into small files (base, body, lidar, Gazebo plugins), with macros for the repeated parts (wheels, arms, eyes).
 - **Drive:** 4-wheel diff drive (Gazebo `DiffDrive` plugin), controlled with `/cmd_vel`.
 - **Lidar:** a 360° `gpu_lidar` 20 cm above the floor: 1080 points per scan, 0.55–12 m range, 10 Hz, on `/scan`.
 
-### Navigation (`ros2_python` package)
-- **`A_star`**: an 8-connected grid A\* planner with line-of-sight smoothing. It takes a start, a goal and 3 obstacles, and publishes waypoints.
+### Navigation (`restaurant_navigation`)
+- **`astar_planner`**: an 8-connected grid A\* planner with line-of-sight smoothing. It takes a start, a goal and 3 obstacles, and publishes waypoints.
 - **`go_to_goal`**: a proportional controller that follows the waypoints using `/odom`. It turns toward each waypoint first, then drives to it.
 
 ## Requirements
@@ -39,17 +40,19 @@ Built with **ROS 2 Jazzy** and **Gazebo Harmonic**.
 - Ubuntu 24.04
 - ROS 2 Jazzy
 - Gazebo Harmonic, with `ros_gz_sim` and `ros_gz_bridge`
+- `xacro`
 - `teleop_twist_keyboard` (optional, for driving by hand)
 
 ```bash
-sudo apt install ros-jazzy-ros-gz ros-jazzy-teleop-twist-keyboard
+sudo apt update
+sudo apt install ros-jazzy-ros-gz ros-jazzy-xacro ros-jazzy-teleop-twist-keyboard
 ```
 
 ## Build
 
 ```bash
-git clone https://github.com/<your-username>/restaurant-service-robot-ros2.git
-cd restaurant-service-robot-ros2
+git clone https://github.com/RaghadGamal/Restaurant-Service-Robot-ROS2.git
+cd Restaurant-Service-Robot-ROS2
 source /opt/ros/jazzy/setup.bash
 colcon build
 source install/setup.bash
@@ -59,8 +62,9 @@ source install/setup.bash
 
 **Start the simulation:**
 ```bash
-ros2 launch robot_urdf_pkg gazebo.launch.py
+ros2 launch restaurant_gazebo restaurant_sim.launch.py
 ```
+Add `gui:=false` to run it without the Gazebo window.
 
 **Drive by hand** (in a second terminal): use `i` `j` `l` `,` to move and `k` to stop.
 ```bash
@@ -70,9 +74,9 @@ ros2 run teleop_twist_keyboard teleop_twist_keyboard
 **Send the robot to a table** (experimental, see [Known issues](#known-issues)). This example goes to table 5:
 ```bash
 # terminal 2: the planner
-ros2 run ros2_python A_star --ros-args -p clearance:=1.75
+ros2 run restaurant_navigation astar_planner --ros-args -p clearance:=1.75
 # terminal 3: the controller
-ros2 run ros2_python go_to_goal
+ros2 run restaurant_navigation go_to_goal
 # terminal 4: [start_x, start_y, goal_x, goal_y, obstacle1_x, obstacle1_y, obstacle2_x, obstacle2_y, obstacle3_x, obstacle3_y]
 ros2 topic pub --once --qos-durability transient_local --qos-reliability reliable \
   /positions std_msgs/msg/Float64MultiArray \
@@ -82,7 +86,7 @@ The `transient_local` flag is required. Without it, ROS won't connect the messag
 
 ## Table positions
 
-Stored in [`config/tables.yaml`](src/robot_urdf_pkg/config/tables.yaml). The robot stops on the chair-free side of each table, facing it (yaw 0).
+Stored in [`config/tables.yaml`](src/restaurant_navigation/config/tables.yaml). The robot stops on the chair-free side of each table, facing it (yaw 0).
 
 | Table | Center (x, y) | Robot stops at (x, y) |
 |:---:|:---:|:---:|
@@ -105,25 +109,31 @@ Home / kitchen pickup point: **(0, 0)**.
 | `/cmd_vel` | `geometry_msgs/Twist` | ROS → Gazebo | Velocity commands |
 | `/odom` | `nav_msgs/Odometry` | Gazebo → ROS | Wheel odometry |
 | `/scan` | `sensor_msgs/LaserScan` | Gazebo → ROS | 360° lidar, frame `lidar_link` |
-| `/tf`, `/joint_states`, `/clock` | | Gazebo → ROS | Transforms, wheel joints, sim time |
-| `/positions` | `std_msgs/Float64MultiArray` | you → `A_star` | Start, goal, 3 obstacles |
-| `/final_waypoints` | `std_msgs/String` (JSON) | `A_star` → `go_to_goal` | Planned waypoints |
+| `/tf`, `/joint_states`, `/clock` | | Gazebo → ROS | `odom` → `base_footprint`, wheel joints, sim time |
+| `/positions` | `std_msgs/Float64MultiArray` | you → `astar_planner` | Start, goal, 3 obstacles |
+| `/final_waypoints` | `std_msgs/String` (JSON) | `astar_planner` → `go_to_goal` | Planned waypoints |
 
 ## Project structure
 
 ```
 src/
-├── robot_urdf_pkg/          # robot + world + simulation launch
-│   ├── urdf/car.urdf        # the waitress robot (with lidar)
-│   ├── worlds/car.world     # the restaurant
-│   ├── launch/gazebo.launch.py
-│   └── config/
-│       ├── tables.yaml      # table positions and stop points
-│       └── controllers.yaml
-└── ros2_python/             # navigation nodes
-    └── ros2_python/
-        ├── A_star.py
-        └── go_to_goal.py
+├── waiter_robot_description/     # the robot model
+│   └── urdf/
+│       ├── waiter_robot.urdf.xacro   # main file: includes the parts below
+│       ├── common.xacro              # colours + shape macros
+│       ├── base.xacro                # dress + 4 wheels
+│       ├── body.xacro                # torso, head, arms, tray
+│       ├── lidar.xacro               # 360° lidar
+│       └── gazebo.xacro              # diff drive + joint states plugins
+├── restaurant_gazebo/            # the simulation
+│   ├── worlds/restaurant.sdf         # the restaurant (9 tables)
+│   ├── launch/restaurant_sim.launch.py
+│   └── config/ros_gz_bridge.yaml     # ROS <-> Gazebo topics
+└── restaurant_navigation/        # navigation nodes
+    ├── restaurant_navigation/
+    │   ├── astar_planner.py
+    │   └── go_to_goal.py
+    └── config/tables.yaml            # table positions and stop points
 ```
 
 ## Known issues

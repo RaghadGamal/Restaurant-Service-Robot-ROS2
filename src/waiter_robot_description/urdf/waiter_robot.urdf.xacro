@@ -1,0 +1,22 @@
+<?xml version="1.0"?>
+<!--
+  Waiter robot: a humanoid waitress on a wheeled base.
+
+  The model is split into small files:
+    common.xacro  colours and small helper macros (sphere, cylinder, box, inertia)
+    base.xacro    base_footprint, the dress (skirt) and the 4 wheels
+    body.xacro    torso, head, arms and the serving tray
+    lidar.xacro   the 360 degree lidar
+    gazebo.xacro  Gazebo plugins: diff drive and joint states
+
+  Turn it into a plain URDF:  xacro waiter_robot.urdf.xacro > waiter_robot.urdf
+-->
+<robot name="waiter_robot" xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <xacro:include filename="common.xacro"/>
+  <xacro:include filename="base.xacro"/>
+  <xacro:include filename="body.xacro"/>
+  <xacro:include filename="lidar.xacro"/>
+  <xacro:include filename="gazebo.xacro"/>
+
+</robot>

@@ -1,0 +1,96 @@
+<?xml version="1.0"?>
+<!--
+  The wheeled base: base_footprint, the dress (it hides the base) and 4 wheels.
+  base_footprint is on the floor, at the centre of the robot.
+-->
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <!-- ================= DIMENSIONS ================= -->
+  <xacro:property name="wheel_radius" value="0.12"/>
+  <xacro:property name="wheel_width" value="0.08"/>
+  <xacro:property name="wheel_separation" value="0.58"/>  <!-- left to right -->
+  <xacro:property name="wheel_base" value="0.56"/>        <!-- front to back -->
+
+
+  <!-- ================= BASE FOOTPRINT =================
+       An empty root link on the floor. It keeps the heavy base_link out of the
+       root position, because KDL (robot_state_publisher) can't use a root
+       link that has an inertia. -->
+  <link name="base_footprint"/>
+
+  <joint name="base_footprint_joint" type="fixed">
+    <parent link="base_footprint"/>
+    <child link="base_link"/>
+    <origin xyz="0 0 0" rpy="0 0 0"/>
+  </joint>
+
+
+  <!-- ================= DRESS (base_link) ================= -->
+
+  <!-- one tier of the skirt, with a thin white frill at its bottom edge -->
+  <xacro:macro name="skirt_tier" params="z radius length">
+    <xacro:cylinder_visual xyz="0 0 ${z}" radius="${radius}" length="${length}" material="dress_pink"/>
+    <xacro:cylinder_visual xyz="0 0 ${z - length / 2 + 0.0075}" radius="${radius + 0.01}"
+                           length="0.015" material="white"/>
+  </xacro:macro>
+
+  <link name="base_link">
+    <!-- hem: covers the wheels -->
+    <xacro:cylinder_visual xyz="0 0 0.23" radius="0.36" length="0.18" material="dress_pink"/>
+    <xacro:cylinder_visual xyz="0 0 0.155" radius="0.37" length="0.03" material="white"/>
+    <!-- three tiers, each smaller than the one below -->
+    <xacro:skirt_tier z="0.37" radius="0.31" length="0.10"/>
+    <xacro:skirt_tier z="0.47" radius="0.26" length="0.10"/>
+    <xacro:skirt_tier z="0.56" radius="0.21" length="0.08"/>
+
+    <collision>
+      <origin xyz="0 0 0.23" rpy="0 0 0"/>
+      <geometry><cylinder radius="0.36" length="0.18"/></geometry>
+    </collision>
+    <collision>
+      <origin xyz="0 0 0.46" rpy="0 0 0"/>
+      <geometry><cylinder radius="0.30" length="0.28"/></geometry>
+    </collision>
+
+    <!-- heavy base (battery) keeps the centre of mass low -->
+    <xacro:inertial mass="12.0" xyz="0 0 0.3" ixx="0.639" iyy="0.639" izz="0.778"/>
+  </link>
+
+
+  <!-- ================= WHEELS ================= -->
+
+  <!-- name: front_left, front_right, rear_left or rear_right
+       x, y: position of the wheel centre -->
+  <xacro:macro name="wheel" params="name x y">
+    <link name="${name}_wheel">
+      <xacro:cylinder_visual xyz="0 0 0" rpy="1.5708 0 0" radius="${wheel_radius}"
+                             length="${wheel_width}" material="black"/>
+      <!-- pink hub -->
+      <xacro:cylinder_visual xyz="0 0 0" rpy="1.5708 0 0" radius="0.06"
+                             length="0.085" material="light_pink"/>
+      <collision>
+        <origin xyz="0 0 0" rpy="1.5708 0 0"/>
+        <geometry><cylinder radius="${wheel_radius}" length="${wheel_width}"/></geometry>
+      </collision>
+      <xacro:inertial mass="0.5" ixx="0.0036" iyy="0.0036" izz="0.0036"/>
+    </link>
+
+    <joint name="${name}_wheel_joint" type="continuous">
+      <parent link="base_link"/>
+      <child link="${name}_wheel"/>
+      <origin xyz="${x} ${y} ${wheel_radius}" rpy="0 0 0"/>
+      <axis xyz="0 1 0"/>
+    </joint>
+
+    <gazebo reference="${name}_wheel">
+      <mu1>1.5</mu1>
+      <mu2>1.5</mu2>
+    </gazebo>
+  </xacro:macro>
+
+  <xacro:wheel name="front_left" x="${wheel_base / 2}" y="${wheel_separation / 2}"/>
+  <xacro:wheel name="front_right" x="${wheel_base / 2}" y="${-wheel_separation / 2}"/>
+  <xacro:wheel name="rear_left" x="${-wheel_base / 2}" y="${wheel_separation / 2}"/>
+  <xacro:wheel name="rear_right" x="${-wheel_base / 2}" y="${-wheel_separation / 2}"/>
+
+</robot>

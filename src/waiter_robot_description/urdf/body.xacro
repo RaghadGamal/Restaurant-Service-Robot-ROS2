@@ -1,0 +1,142 @@
+<?xml version="1.0"?>
+<!--
+  The upper body: torso, head, arms and the serving tray.
+  Symmetric parts use a "side" macro parameter: 1 = left (+y), -1 = right (-y).
+-->
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <!-- ================= TORSO ================= -->
+  <link name="torso_link">
+    <xacro:cylinder_visual xyz="0 0 0.02" radius="0.17" length="0.04" material="bow_red"/>   <!-- belt -->
+    <xacro:cylinder_visual xyz="0 0 0.18" radius="0.16" length="0.28" material="dress_pink"/> <!-- body -->
+    <xacro:box_visual xyz="0.155 0 0.16" size="0.02 0.17 0.22" material="white"/>             <!-- apron -->
+    <xacro:cylinder_visual xyz="0 0 0.305" radius="0.165" length="0.03" material="white"/>    <!-- collar -->
+    <!-- chest bow -->
+    <xacro:sphere_visual xyz="0.17 0 0.28" radius="0.022" material="bow_red"/>
+    <xacro:sphere_visual xyz="0.165 0.04 0.28" radius="0.028" material="bow_red"/>
+    <xacro:sphere_visual xyz="0.165 -0.04 0.28" radius="0.028" material="bow_red"/>
+    <xacro:cylinder_visual xyz="0 0 0.36" radius="0.05" length="0.08" material="white"/>      <!-- neck -->
+
+    <collision>
+      <origin xyz="0 0 0.17" rpy="0 0 0"/>
+      <geometry><cylinder radius="0.18" length="0.36"/></geometry>
+    </collision>
+    <xacro:inertial mass="3.0" xyz="0 0 0.18" ixx="0.054" iyy="0.054" izz="0.043"/>
+  </link>
+
+  <joint name="torso_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="torso_link"/>
+    <origin xyz="0 0 0.60" rpy="0 0 0"/>
+  </joint>
+
+
+  <!-- ================= HEAD ================= -->
+
+  <!-- one twin tail with its hair tie -->
+  <xacro:macro name="twin_tail" params="side">
+    <xacro:sphere_visual xyz="-0.08 ${side * 0.15} 0.03" radius="0.065" material="hair"/>
+    <xacro:sphere_visual xyz="-0.09 ${side * 0.17} -0.07" radius="0.055" material="hair"/>
+    <xacro:sphere_visual xyz="-0.06 ${side * 0.14} 0.08" radius="0.025" material="bow_red"/>
+  </xacro:macro>
+
+  <!-- one robot ear piece -->
+  <xacro:macro name="ear" params="side">
+    <xacro:cylinder_visual xyz="0 ${side * 0.16} -0.01" rpy="1.5708 0 0"
+                           radius="0.045" length="0.03" material="white"/>
+    <xacro:cylinder_visual xyz="0 ${side * 0.176} -0.01" rpy="1.5708 0 0"
+                           radius="0.028" length="0.005" material="light_pink"/>
+  </xacro:macro>
+
+  <!-- one eye with two sparkles, and the blush under it.
+       The discs are turned (yaw) to lie flat on the round face. -->
+  <xacro:macro name="eye" params="side">
+    <xacro:cylinder_visual xyz="0.146 ${side * 0.054} -0.01" rpy="0 1.5708 ${side * 0.35}"
+                           radius="0.032" length="0.01" material="eye"/>
+    <xacro:sphere_visual xyz="0.153 ${side * 0.045} 0.005" radius="0.009" material="white"/>
+    <xacro:sphere_visual xyz="0.152 ${side * 0.064} -0.02" radius="0.005" material="white"/>
+    <xacro:cylinder_visual xyz="0.124 ${side * 0.089} -0.045" rpy="0 1.5708 ${side * 0.62}"
+                           radius="0.022" length="0.006" material="blush"/>
+  </xacro:macro>
+
+  <link name="head_link">
+    <xacro:sphere_visual xyz="0 0 0" radius="0.16" material="skin"/>          <!-- face -->
+    <xacro:sphere_visual xyz="-0.01 0 0.04" radius="0.168" material="hair"/>  <!-- hair -->
+    <xacro:twin_tail side="1"/>
+    <xacro:twin_tail side="-1"/>
+    <!-- hair bow on top -->
+    <xacro:sphere_visual xyz="0 0.07 0.19" radius="0.022" material="bow_red"/>
+    <xacro:box_visual xyz="0 0.03 0.195" rpy="0.35 0 0" size="0.02 0.06 0.045" material="bow_red"/>
+    <xacro:box_visual xyz="0 0.11 0.185" rpy="-0.35 0 0" size="0.02 0.06 0.045" material="bow_red"/>
+    <xacro:ear side="1"/>
+    <xacro:ear side="-1"/>
+    <xacro:eye side="1"/>
+    <xacro:eye side="-1"/>
+    <!-- smile -->
+    <xacro:sphere_visual xyz="0.147 0 -0.065" radius="0.006" material="bow_red"/>
+    <xacro:sphere_visual xyz="0.145 0.018 -0.058" radius="0.006" material="bow_red"/>
+    <xacro:sphere_visual xyz="0.145 -0.018 -0.058" radius="0.006" material="bow_red"/>
+
+    <collision>
+      <origin xyz="0 0 0.02" rpy="0 0 0"/>
+      <geometry><sphere radius="0.17"/></geometry>
+    </collision>
+    <xacro:inertial mass="1.0" ixx="0.0102" iyy="0.0102" izz="0.0102"/>
+  </link>
+
+  <joint name="head_joint" type="fixed">
+    <parent link="torso_link"/>
+    <child link="head_link"/>
+    <origin xyz="0 0 0.52" rpy="0 0 0"/>
+  </joint>
+
+
+  <!-- ================= ARMS =================
+       The forearm points forward and a little inward, so both hands hold the tray. -->
+  <xacro:macro name="arm" params="name side">
+    <link name="${name}_arm_link">
+      <xacro:sphere_visual xyz="0 0 0" radius="0.062" material="light_pink"/>   <!-- puff sleeve -->
+      <xacro:cylinder_visual xyz="0.01 0 -0.07" rpy="0 -0.142 0"
+                             radius="0.035" length="0.14" material="white"/>    <!-- upper arm -->
+      <xacro:sphere_visual xyz="0.02 0 -0.14" radius="0.04" material="silver"/>   <!-- elbow -->
+      <xacro:cylinder_visual xyz="0.145 ${-side * 0.025} -0.11" rpy="0 1.3398 ${-side * 0.1975}"
+                             radius="0.032" length="0.262" material="white"/>   <!-- forearm -->
+      <xacro:sphere_visual xyz="0.27 ${-side * 0.05} -0.08" radius="0.042" material="white"/> <!-- hand -->
+      <xacro:inertial mass="0.3" xyz="0.1 0 -0.1" ixx="0.001" iyy="0.001" izz="0.001"/>
+    </link>
+
+    <joint name="${name}_arm_joint" type="fixed">
+      <parent link="torso_link"/>
+      <child link="${name}_arm_link"/>
+      <origin xyz="0 ${side * 0.2} 0.30" rpy="0 0 0"/>
+    </joint>
+  </xacro:macro>
+
+  <xacro:arm name="left" side="1"/>
+  <xacro:arm name="right" side="-1"/>
+
+
+  <!-- ================= SERVING TRAY =================
+       0.85 m above the floor, just above the table tops (0.77 m).
+       Visual only (no collision), so it can slide over a table when delivering. -->
+  <link name="tray_link">
+    <xacro:cylinder_visual xyz="0 0 0" radius="0.17" length="0.015" material="silver"/>
+    <!-- coffee cup -->
+    <xacro:cylinder_visual xyz="-0.03 0.07 0.0375" radius="0.03" length="0.06" material="white"/>
+    <xacro:cylinder_visual xyz="-0.03 0.07 0.068" radius="0.026" length="0.002" material="coffee"/>
+    <xacro:box_visual xyz="-0.03 0.107 0.04" size="0.01 0.015 0.03" material="white"/>
+    <!-- cake on a plate -->
+    <xacro:cylinder_visual xyz="0.04 -0.05 0.0125" radius="0.065" length="0.01" material="white"/>
+    <xacro:cylinder_visual xyz="0.04 -0.05 0.04" radius="0.035" length="0.045" material="cake"/>
+    <xacro:cylinder_visual xyz="0.04 -0.05 0.065" radius="0.036" length="0.01" material="white"/>
+    <xacro:sphere_visual xyz="0.04 -0.05 0.078" radius="0.012" material="bow_red"/>
+    <xacro:inertial mass="0.4" ixx="0.003" iyy="0.003" izz="0.006"/>
+  </link>
+
+  <joint name="tray_joint" type="fixed">
+    <parent link="torso_link"/>
+    <child link="tray_link"/>
+    <origin xyz="0.36 0 0.25" rpy="0 0 0"/>
+  </joint>
+
+</robot>

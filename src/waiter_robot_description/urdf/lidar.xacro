@@ -1,0 +1,61 @@
+<?xml version="1.0"?>
+<!--
+  360 degree lidar, 20 cm above the floor, inside the dress.
+  At this height it sees table legs (and the tables' lidar boxes), chair legs,
+  walls and the kitchen counter.
+-->
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <link name="lidar_link">
+    <!-- dark "sensor window" band around the dress, where the lidar looks out -->
+    <xacro:cylinder_visual xyz="0 0 0" radius="0.365" length="0.04" material="black"/>
+    <xacro:inertial mass="0.1" ixx="0.0001" iyy="0.0001" izz="0.0001"/>
+  </link>
+
+  <joint name="lidar_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="lidar_link"/>
+    <origin xyz="0 0 0.20" rpy="0 0 0"/>
+  </joint>
+
+  <!-- min range 0.55 m: everything closer (the robot's own dress and wheels)
+       is ignored. 1080 points = one every 0.33 deg; max_angle stops one step
+       before +pi so the first and last rays don't overlap. -->
+  <gazebo reference="lidar_link">
+    <sensor name="lidar" type="gpu_lidar">
+      <pose>0 0 0 0 0 0</pose>
+      <topic>scan</topic>
+      <gz_frame_id>lidar_link</gz_frame_id>
+      <update_rate>10</update_rate>
+      <always_on>true</always_on>
+      <visualize>true</visualize>
+      <lidar>
+        <scan>
+          <horizontal>
+            <samples>1080</samples>
+            <resolution>1</resolution>
+            <min_angle>-3.14159</min_angle>
+            <max_angle>3.13577</max_angle>
+          </horizontal>
+          <vertical>
+            <samples>1</samples>
+            <resolution>1</resolution>
+            <min_angle>0</min_angle>
+            <max_angle>0</max_angle>
+          </vertical>
+        </scan>
+        <range>
+          <min>0.55</min>
+          <max>12.0</max>
+          <resolution>0.01</resolution>
+        </range>
+        <noise>
+          <type>gaussian</type>
+          <mean>0.0</mean>
+          <stddev>0.01</stddev>
+        </noise>
+      </lidar>
+    </sensor>
+  </gazebo>
+
+</robot>

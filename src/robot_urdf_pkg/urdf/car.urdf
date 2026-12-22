@@ -1,0 +1,729 @@
+<?xml version="1.0"?>
+
+<!--
+  Cute waitress service robot (humanoid upper body on a wheeled base).
+  - Wheeled base hidden under a pink ruffled dress (4 wheels, diff drive on /cmd_vel)
+  - Torso with a white apron and a bow
+  - Head with big eyes, blush, smile, twin tails and a hair bow
+  - Arms holding a serving tray (coffee + cake)
+  Wheel joint names, the DiffDrive plugin and the topics are unchanged, so the
+  launch file, the bridge and controllers.yaml keep working.
+  base_link origin is on the ground, between the wheels.
+-->
+
+<robot name="service_robot">
+
+  <!-- ================================================= -->
+  <!-- MATERIALS -->
+  <!-- ================================================= -->
+
+  <material name="dress_pink"><color rgba="1.0 0.55 0.72 1"/></material>
+  <material name="light_pink"><color rgba="1.0 0.80 0.87 1"/></material>
+  <material name="white"><color rgba="1.0 1.0 1.0 1"/></material>
+  <material name="skin"><color rgba="1.0 0.87 0.78 1"/></material>
+  <material name="hair"><color rgba="0.40 0.20 0.10 1"/></material>
+  <material name="bow_red"><color rgba="0.90 0.15 0.38 1"/></material>
+  <material name="eye"><color rgba="0.12 0.08 0.22 1"/></material>
+  <material name="blush"><color rgba="1.0 0.55 0.62 1"/></material>
+  <material name="silver"><color rgba="0.80 0.80 0.85 1"/></material>
+  <material name="black"><color rgba="0.05 0.05 0.05 1"/></material>
+  <material name="coffee"><color rgba="0.35 0.20 0.10 1"/></material>
+  <material name="cake"><color rgba="1.0 0.70 0.80 1"/></material>
+
+
+  <!-- ================================================= -->
+  <!-- BASE: wheeled base + ruffled dress (skirt) -->
+  <!-- ================================================= -->
+
+  <link name="base_link">
+
+    <!-- skirt hem (covers the wheels) -->
+    <visual>
+      <origin xyz="0 0 0.23" rpy="0 0 0"/>
+      <geometry><cylinder radius="0.36" length="0.18"/></geometry>
+      <material name="dress_pink"/>
+    </visual>
+    <!-- white frill at the bottom -->
+    <visual>
+      <origin xyz="0 0 0.155" rpy="0 0 0"/>
+      <geometry><cylinder radius="0.37" length="0.03"/></geometry>
+      <material name="white"/>
+    </visual>
+    <!-- skirt tiers, each with a white frill -->
+    <visual>
+      <origin xyz="0 0 0.37" rpy="0 0 0"/>
+      <geometry><cylinder radius="0.31" length="0.10"/></geometry>
+      <material name="dress_pink"/>
+    </visual>
+    <visual>
+      <origin xyz="0 0 0.3275" rpy="0 0 0"/>
+      <geometry><cylinder radius="0.32" length="0.015"/></geometry>
+      <material name="white"/>
+    </visual>
+    <visual>
+      <origin xyz="0 0 0.47" rpy="0 0 0"/>
+      <geometry><cylinder radius="0.26" length="0.10"/></geometry>
+      <material name="dress_pink"/>
+    </visual>
+    <visual>
+      <origin xyz="0 0 0.4275" rpy="0 0 0"/>
+      <geometry><cylinder radius="0.27" length="0.015"/></geometry>
+      <material name="white"/>
+    </visual>
+    <visual>
+      <origin xyz="0 0 0.56" rpy="0 0 0"/>
+      <geometry><cylinder radius="0.21" length="0.08"/></geometry>
+      <material name="dress_pink"/>
+    </visual>
+    <visual>
+      <origin xyz="0 0 0.5275" rpy="0 0 0"/>
+      <geometry><cylinder radius="0.22" length="0.015"/></geometry>
+      <material name="white"/>
+    </visual>
+
+    <!-- dark sensor window around the base (the lidar looks out through it) -->
+    <visual>
+      <origin xyz="0 0 0.20" rpy="0 0 0"/>
+      <geometry><cylinder radius="0.365" length="0.04"/></geometry>
+      <material name="black"/>
+    </visual>
+
+    <collision>
+      <origin xyz="0 0 0.23" rpy="0 0 0"/>
+      <geometry><cylinder radius="0.36" length="0.18"/></geometry>
+    </collision>
+    <collision>
+      <origin xyz="0 0 0.46" rpy="0 0 0"/>
+      <geometry><cylinder radius="0.30" length="0.28"/></geometry>
+    </collision>
+
+    <!-- heavy base (battery) keeps the centre of mass low -->
+    <inertial>
+      <origin xyz="0 0 0.3"/>
+      <mass value="12.0"/>
+      <inertia ixx="0.639" ixy="0" ixz="0" iyy="0.639" iyz="0" izz="0.778"/>
+    </inertial>
+
+  </link>
+
+
+  <!-- ================================================= -->
+  <!-- TORSO: belt, body, apron, bow, neck -->
+  <!-- ================================================= -->
+
+  <link name="torso_link">
+
+    <!-- belt -->
+    <visual>
+      <origin xyz="0 0 0.02" rpy="0 0 0"/>
+      <geometry><cylinder radius="0.17" length="0.04"/></geometry>
+      <material name="bow_red"/>
+    </visual>
+    <!-- body -->
+    <visual>
+      <origin xyz="0 0 0.18" rpy="0 0 0"/>
+      <geometry><cylinder radius="0.16" length="0.28"/></geometry>
+      <material name="dress_pink"/>
+    </visual>
+    <!-- white apron -->
+    <visual>
+      <origin xyz="0.155 0 0.16" rpy="0 0 0"/>
+      <geometry><box size="0.02 0.17 0.22"/></geometry>
+      <material name="white"/>
+    </visual>
+    <!-- collar -->
+    <visual>
+      <origin xyz="0 0 0.305" rpy="0 0 0"/>
+      <geometry><cylinder radius="0.165" length="0.03"/></geometry>
+      <material name="white"/>
+    </visual>
+    <!-- chest bow -->
+    <visual>
+      <origin xyz="0.17 0 0.28" rpy="0 0 0"/>
+      <geometry><sphere radius="0.022"/></geometry>
+      <material name="bow_red"/>
+    </visual>
+    <visual>
+      <origin xyz="0.165 0.04 0.28" rpy="0 0 0"/>
+      <geometry><sphere radius="0.028"/></geometry>
+      <material name="bow_red"/>
+    </visual>
+    <visual>
+      <origin xyz="0.165 -0.04 0.28" rpy="0 0 0"/>
+      <geometry><sphere radius="0.028"/></geometry>
+      <material name="bow_red"/>
+    </visual>
+    <!-- neck -->
+    <visual>
+      <origin xyz="0 0 0.36" rpy="0 0 0"/>
+      <geometry><cylinder radius="0.05" length="0.08"/></geometry>
+      <material name="white"/>
+    </visual>
+
+    <collision>
+      <origin xyz="0 0 0.17" rpy="0 0 0"/>
+      <geometry><cylinder radius="0.18" length="0.36"/></geometry>
+    </collision>
+
+    <inertial>
+      <origin xyz="0 0 0.18"/>
+      <mass value="3.0"/>
+      <inertia ixx="0.054" ixy="0" ixz="0" iyy="0.054" iyz="0" izz="0.043"/>
+    </inertial>
+
+  </link>
+
+  <joint name="torso_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="torso_link"/>
+    <origin xyz="0 0 0.60" rpy="0 0 0"/>
+  </joint>
+
+
+  <!-- ================================================= -->
+  <!-- HEAD: face, hair, twin tails, eyes, blush, smile -->
+  <!-- ================================================= -->
+
+  <link name="head_link">
+
+    <!-- face -->
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry><sphere radius="0.16"/></geometry>
+      <material name="skin"/>
+    </visual>
+    <!-- hair (covers top and back, leaves the face visible) -->
+    <visual>
+      <origin xyz="-0.01 0 0.04" rpy="0 0 0"/>
+      <geometry><sphere radius="0.168"/></geometry>
+      <material name="hair"/>
+    </visual>
+    <!-- twin tails -->
+    <visual>
+      <origin xyz="-0.08 0.15 0.03" rpy="0 0 0"/>
+      <geometry><sphere radius="0.065"/></geometry>
+      <material name="hair"/>
+    </visual>
+    <visual>
+      <origin xyz="-0.09 0.17 -0.07" rpy="0 0 0"/>
+      <geometry><sphere radius="0.055"/></geometry>
+      <material name="hair"/>
+    </visual>
+    <visual>
+      <origin xyz="-0.08 -0.15 0.03" rpy="0 0 0"/>
+      <geometry><sphere radius="0.065"/></geometry>
+      <material name="hair"/>
+    </visual>
+    <visual>
+      <origin xyz="-0.09 -0.17 -0.07" rpy="0 0 0"/>
+      <geometry><sphere radius="0.055"/></geometry>
+      <material name="hair"/>
+    </visual>
+    <!-- hair ties -->
+    <visual>
+      <origin xyz="-0.06 0.14 0.08" rpy="0 0 0"/>
+      <geometry><sphere radius="0.025"/></geometry>
+      <material name="bow_red"/>
+    </visual>
+    <visual>
+      <origin xyz="-0.06 -0.14 0.08" rpy="0 0 0"/>
+      <geometry><sphere radius="0.025"/></geometry>
+      <material name="bow_red"/>
+    </visual>
+    <!-- hair bow on top -->
+    <visual>
+      <origin xyz="0 0.07 0.19" rpy="0 0 0"/>
+      <geometry><sphere radius="0.022"/></geometry>
+      <material name="bow_red"/>
+    </visual>
+    <visual>
+      <origin xyz="0 0.03 0.195" rpy="0.35 0 0"/>
+      <geometry><box size="0.02 0.06 0.045"/></geometry>
+      <material name="bow_red"/>
+    </visual>
+    <visual>
+      <origin xyz="0 0.11 0.185" rpy="-0.35 0 0"/>
+      <geometry><box size="0.02 0.06 0.045"/></geometry>
+      <material name="bow_red"/>
+    </visual>
+    <!-- robot ear pieces -->
+    <visual>
+      <origin xyz="0 0.16 -0.01" rpy="1.5708 0 0"/>
+      <geometry><cylinder radius="0.045" length="0.03"/></geometry>
+      <material name="white"/>
+    </visual>
+    <visual>
+      <origin xyz="0 0.176 -0.01" rpy="1.5708 0 0"/>
+      <geometry><cylinder radius="0.028" length="0.005"/></geometry>
+      <material name="light_pink"/>
+    </visual>
+    <visual>
+      <origin xyz="0 -0.16 -0.01" rpy="1.5708 0 0"/>
+      <geometry><cylinder radius="0.045" length="0.03"/></geometry>
+      <material name="white"/>
+    </visual>
+    <visual>
+      <origin xyz="0 -0.176 -0.01" rpy="1.5708 0 0"/>
+      <geometry><cylinder radius="0.028" length="0.005"/></geometry>
+      <material name="light_pink"/>
+    </visual>
+    <!-- big eyes -->
+    <visual>
+      <origin xyz="0.146 0.054 -0.01" rpy="0 1.5708 0.35"/>
+      <geometry><cylinder radius="0.032" length="0.01"/></geometry>
+      <material name="eye"/>
+    </visual>
+    <visual>
+      <origin xyz="0.146 -0.054 -0.01" rpy="0 1.5708 -0.35"/>
+      <geometry><cylinder radius="0.032" length="0.01"/></geometry>
+      <material name="eye"/>
+    </visual>
+    <!-- eye sparkles -->
+    <visual>
+      <origin xyz="0.153 0.045 0.005" rpy="0 0 0"/>
+      <geometry><sphere radius="0.009"/></geometry>
+      <material name="white"/>
+    </visual>
+    <visual>
+      <origin xyz="0.152 0.064 -0.02" rpy="0 0 0"/>
+      <geometry><sphere radius="0.005"/></geometry>
+      <material name="white"/>
+    </visual>
+    <visual>
+      <origin xyz="0.153 -0.045 0.005" rpy="0 0 0"/>
+      <geometry><sphere radius="0.009"/></geometry>
+      <material name="white"/>
+    </visual>
+    <visual>
+      <origin xyz="0.152 -0.064 -0.02" rpy="0 0 0"/>
+      <geometry><sphere radius="0.005"/></geometry>
+      <material name="white"/>
+    </visual>
+    <!-- blush -->
+    <visual>
+      <origin xyz="0.124 0.089 -0.045" rpy="0 1.5708 0.62"/>
+      <geometry><cylinder radius="0.022" length="0.006"/></geometry>
+      <material name="blush"/>
+    </visual>
+    <visual>
+      <origin xyz="0.124 -0.089 -0.045" rpy="0 1.5708 -0.62"/>
+      <geometry><cylinder radius="0.022" length="0.006"/></geometry>
+      <material name="blush"/>
+    </visual>
+    <!-- smile -->
+    <visual>
+      <origin xyz="0.147 0 -0.065" rpy="0 0 0"/>
+      <geometry><sphere radius="0.006"/></geometry>
+      <material name="bow_red"/>
+    </visual>
+    <visual>
+      <origin xyz="0.145 0.018 -0.058" rpy="0 0 0"/>
+      <geometry><sphere radius="0.006"/></geometry>
+      <material name="bow_red"/>
+    </visual>
+    <visual>
+      <origin xyz="0.145 -0.018 -0.058" rpy="0 0 0"/>
+      <geometry><sphere radius="0.006"/></geometry>
+      <material name="bow_red"/>
+    </visual>
+
+    <collision>
+      <origin xyz="0 0 0.02" rpy="0 0 0"/>
+      <geometry><sphere radius="0.17"/></geometry>
+    </collision>
+
+    <inertial>
+      <mass value="1.0"/>
+      <inertia ixx="0.0102" ixy="0" ixz="0" iyy="0.0102" iyz="0" izz="0.0102"/>
+    </inertial>
+
+  </link>
+
+  <joint name="head_joint" type="fixed">
+    <parent link="torso_link"/>
+    <child link="head_link"/>
+    <origin xyz="0 0 0.52" rpy="0 0 0"/>
+  </joint>
+
+
+  <!-- ================================================= -->
+  <!-- ARMS (holding the tray) -->
+  <!-- ================================================= -->
+
+  <link name="left_arm_link">
+    <!-- puff sleeve -->
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry><sphere radius="0.062"/></geometry>
+      <material name="light_pink"/>
+    </visual>
+    <!-- upper arm -->
+    <visual>
+      <origin xyz="0.01 0 -0.07" rpy="0 -0.142 0"/>
+      <geometry><cylinder radius="0.035" length="0.14"/></geometry>
+      <material name="white"/>
+    </visual>
+    <!-- elbow -->
+    <visual>
+      <origin xyz="0.02 0 -0.14" rpy="0 0 0"/>
+      <geometry><sphere radius="0.04"/></geometry>
+      <material name="silver"/>
+    </visual>
+    <!-- forearm -->
+    <visual>
+      <origin xyz="0.145 -0.025 -0.11" rpy="0 1.3398 -0.1975"/>
+      <geometry><cylinder radius="0.032" length="0.262"/></geometry>
+      <material name="white"/>
+    </visual>
+    <!-- hand -->
+    <visual>
+      <origin xyz="0.27 -0.05 -0.08" rpy="0 0 0"/>
+      <geometry><sphere radius="0.042"/></geometry>
+      <material name="white"/>
+    </visual>
+    <inertial>
+      <origin xyz="0.1 0 -0.1"/>
+      <mass value="0.3"/>
+      <inertia ixx="0.001" ixy="0" ixz="0" iyy="0.001" iyz="0" izz="0.001"/>
+    </inertial>
+  </link>
+
+  <joint name="left_arm_joint" type="fixed">
+    <parent link="torso_link"/>
+    <child link="left_arm_link"/>
+    <origin xyz="0 0.2 0.30" rpy="0 0 0"/>
+  </joint>
+
+  <link name="right_arm_link">
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry><sphere radius="0.062"/></geometry>
+      <material name="light_pink"/>
+    </visual>
+    <visual>
+      <origin xyz="0.01 0 -0.07" rpy="0 -0.142 0"/>
+      <geometry><cylinder radius="0.035" length="0.14"/></geometry>
+      <material name="white"/>
+    </visual>
+    <visual>
+      <origin xyz="0.02 0 -0.14" rpy="0 0 0"/>
+      <geometry><sphere radius="0.04"/></geometry>
+      <material name="silver"/>
+    </visual>
+    <visual>
+      <origin xyz="0.145 0.025 -0.11" rpy="0 1.3398 0.1975"/>
+      <geometry><cylinder radius="0.032" length="0.262"/></geometry>
+      <material name="white"/>
+    </visual>
+    <visual>
+      <origin xyz="0.27 0.05 -0.08" rpy="0 0 0"/>
+      <geometry><sphere radius="0.042"/></geometry>
+      <material name="white"/>
+    </visual>
+    <inertial>
+      <origin xyz="0.1 0 -0.1"/>
+      <mass value="0.3"/>
+      <inertia ixx="0.001" ixy="0" ixz="0" iyy="0.001" iyz="0" izz="0.001"/>
+    </inertial>
+  </link>
+
+  <joint name="right_arm_joint" type="fixed">
+    <parent link="torso_link"/>
+    <child link="right_arm_link"/>
+    <origin xyz="0 -0.2 0.30" rpy="0 0 0"/>
+  </joint>
+
+
+  <!-- ================================================= -->
+  <!-- SERVING TRAY (z = 0.85 m, just above the table tops) -->
+  <!-- visual only, so it can slide over a table when delivering -->
+  <!-- ================================================= -->
+
+  <link name="tray_link">
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry><cylinder radius="0.17" length="0.015"/></geometry>
+      <material name="silver"/>
+    </visual>
+    <!-- coffee cup -->
+    <visual>
+      <origin xyz="-0.03 0.07 0.0375" rpy="0 0 0"/>
+      <geometry><cylinder radius="0.03" length="0.06"/></geometry>
+      <material name="white"/>
+    </visual>
+    <visual>
+      <origin xyz="-0.03 0.07 0.068" rpy="0 0 0"/>
+      <geometry><cylinder radius="0.026" length="0.002"/></geometry>
+      <material name="coffee"/>
+    </visual>
+    <visual>
+      <origin xyz="-0.03 0.107 0.04" rpy="0 0 0"/>
+      <geometry><box size="0.01 0.015 0.03"/></geometry>
+      <material name="white"/>
+    </visual>
+    <!-- cake on a plate -->
+    <visual>
+      <origin xyz="0.04 -0.05 0.0125" rpy="0 0 0"/>
+      <geometry><cylinder radius="0.065" length="0.01"/></geometry>
+      <material name="white"/>
+    </visual>
+    <visual>
+      <origin xyz="0.04 -0.05 0.04" rpy="0 0 0"/>
+      <geometry><cylinder radius="0.035" length="0.045"/></geometry>
+      <material name="cake"/>
+    </visual>
+    <visual>
+      <origin xyz="0.04 -0.05 0.065" rpy="0 0 0"/>
+      <geometry><cylinder radius="0.036" length="0.01"/></geometry>
+      <material name="white"/>
+    </visual>
+    <visual>
+      <origin xyz="0.04 -0.05 0.078" rpy="0 0 0"/>
+      <geometry><sphere radius="0.012"/></geometry>
+      <material name="bow_red"/>
+    </visual>
+    <inertial>
+      <mass value="0.4"/>
+      <inertia ixx="0.003" ixy="0" ixz="0" iyy="0.003" iyz="0" izz="0.006"/>
+    </inertial>
+  </link>
+
+  <joint name="tray_joint" type="fixed">
+    <parent link="torso_link"/>
+    <child link="tray_link"/>
+    <origin xyz="0.36 0 0.25" rpy="0 0 0"/>
+  </joint>
+
+
+  <!-- ================================================= -->
+  <!-- LIDAR (360 deg, 20 cm above the floor: sees table legs, -->
+  <!-- chair legs, walls and the kitchen counter) -->
+  <!-- ================================================= -->
+
+  <link name="lidar_link">
+    <inertial>
+      <mass value="0.1"/>
+      <inertia ixx="0.0001" ixy="0" ixz="0" iyy="0.0001" iyz="0" izz="0.0001"/>
+    </inertial>
+  </link>
+
+  <joint name="lidar_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="lidar_link"/>
+    <origin xyz="0 0 0.20" rpy="0 0 0"/>
+  </joint>
+
+
+  <!-- ================================================= -->
+  <!-- WHEELS (same joints as before: diff drive) -->
+  <!-- ================================================= -->
+
+  <link name="front_left_wheel">
+    <visual>
+      <origin xyz="0 0 0" rpy="1.5708 0 0"/>
+      <geometry><cylinder radius="0.12" length="0.08"/></geometry>
+      <material name="black"/>
+    </visual>
+    <visual>
+      <origin xyz="0 0 0" rpy="1.5708 0 0"/>
+      <geometry><cylinder radius="0.06" length="0.085"/></geometry>
+      <material name="light_pink"/>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="1.5708 0 0"/>
+      <geometry><cylinder radius="0.12" length="0.08"/></geometry>
+    </collision>
+    <inertial>
+      <mass value="0.5"/>
+      <inertia ixx="0.0036" ixy="0" ixz="0" iyy="0.0036" iyz="0" izz="0.0036"/>
+    </inertial>
+  </link>
+
+  <link name="front_right_wheel">
+    <visual>
+      <origin xyz="0 0 0" rpy="1.5708 0 0"/>
+      <geometry><cylinder radius="0.12" length="0.08"/></geometry>
+      <material name="black"/>
+    </visual>
+    <visual>
+      <origin xyz="0 0 0" rpy="1.5708 0 0"/>
+      <geometry><cylinder radius="0.06" length="0.085"/></geometry>
+      <material name="light_pink"/>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="1.5708 0 0"/>
+      <geometry><cylinder radius="0.12" length="0.08"/></geometry>
+    </collision>
+    <inertial>
+      <mass value="0.5"/>
+      <inertia ixx="0.0036" ixy="0" ixz="0" iyy="0.0036" iyz="0" izz="0.0036"/>
+    </inertial>
+  </link>
+
+  <link name="rear_left_wheel">
+    <visual>
+      <origin xyz="0 0 0" rpy="1.5708 0 0"/>
+      <geometry><cylinder radius="0.12" length="0.08"/></geometry>
+      <material name="black"/>
+    </visual>
+    <visual>
+      <origin xyz="0 0 0" rpy="1.5708 0 0"/>
+      <geometry><cylinder radius="0.06" length="0.085"/></geometry>
+      <material name="light_pink"/>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="1.5708 0 0"/>
+      <geometry><cylinder radius="0.12" length="0.08"/></geometry>
+    </collision>
+    <inertial>
+      <mass value="0.5"/>
+      <inertia ixx="0.0036" ixy="0" ixz="0" iyy="0.0036" iyz="0" izz="0.0036"/>
+    </inertial>
+  </link>
+
+  <link name="rear_right_wheel">
+    <visual>
+      <origin xyz="0 0 0" rpy="1.5708 0 0"/>
+      <geometry><cylinder radius="0.12" length="0.08"/></geometry>
+      <material name="black"/>
+    </visual>
+    <visual>
+      <origin xyz="0 0 0" rpy="1.5708 0 0"/>
+      <geometry><cylinder radius="0.06" length="0.085"/></geometry>
+      <material name="light_pink"/>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="1.5708 0 0"/>
+      <geometry><cylinder radius="0.12" length="0.08"/></geometry>
+    </collision>
+    <inertial>
+      <mass value="0.5"/>
+      <inertia ixx="0.0036" ixy="0" ixz="0" iyy="0.0036" iyz="0" izz="0.0036"/>
+    </inertial>
+  </link>
+
+  <joint name="front_left_wheel_joint" type="continuous">
+    <parent link="base_link"/>
+    <child link="front_left_wheel"/>
+    <origin xyz="0.28 0.29 0.12" rpy="0 0 0"/>
+    <axis xyz="0 1 0"/>
+  </joint>
+
+  <joint name="front_right_wheel_joint" type="continuous">
+    <parent link="base_link"/>
+    <child link="front_right_wheel"/>
+    <origin xyz="0.28 -0.29 0.12" rpy="0 0 0"/>
+    <axis xyz="0 1 0"/>
+  </joint>
+
+  <joint name="rear_left_wheel_joint" type="continuous">
+    <parent link="base_link"/>
+    <child link="rear_left_wheel"/>
+    <origin xyz="-0.28 0.29 0.12" rpy="0 0 0"/>
+    <axis xyz="0 1 0"/>
+  </joint>
+
+  <joint name="rear_right_wheel_joint" type="continuous">
+    <parent link="base_link"/>
+    <child link="rear_right_wheel"/>
+    <origin xyz="-0.28 -0.29 0.12" rpy="0 0 0"/>
+    <axis xyz="0 1 0"/>
+  </joint>
+
+
+  <!-- ================================================= -->
+  <!-- GAZEBO -->
+  <!-- ================================================= -->
+
+  <gazebo reference="base_link">
+    <mu1>1.0</mu1>
+    <mu2>1.0</mu2>
+  </gazebo>
+
+  <gazebo reference="front_left_wheel">
+    <mu1>1.5</mu1>
+    <mu2>1.5</mu2>
+  </gazebo>
+
+  <gazebo reference="front_right_wheel">
+    <mu1>1.5</mu1>
+    <mu2>1.5</mu2>
+  </gazebo>
+
+  <gazebo reference="rear_left_wheel">
+    <mu1>1.5</mu1>
+    <mu2>1.5</mu2>
+  </gazebo>
+
+  <gazebo reference="rear_right_wheel">
+    <mu1>1.5</mu1>
+    <mu2>1.5</mu2>
+  </gazebo>
+
+  <!-- min range 0.55 m: the lidar sits inside the dress, so everything
+       closer than that (the robot's own skirt and wheels) is ignored -->
+  <gazebo reference="lidar_link">
+    <sensor name="lidar" type="gpu_lidar">
+      <pose>0 0 0 0 0 0</pose>
+      <topic>scan</topic>
+      <gz_frame_id>lidar_link</gz_frame_id>
+      <update_rate>10</update_rate>
+      <always_on>true</always_on>
+      <visualize>true</visualize>
+      <lidar>
+        <scan>
+          <horizontal>
+            <!-- 1080 points = one every 0.33 deg; max_angle stops one step
+                 before +pi so the first and last ray don't overlap -->
+            <samples>1080</samples>
+            <resolution>1</resolution>
+            <min_angle>-3.14159</min_angle>
+            <max_angle>3.13577</max_angle>
+          </horizontal>
+          <vertical>
+            <samples>1</samples>
+            <resolution>1</resolution>
+            <min_angle>0</min_angle>
+            <max_angle>0</max_angle>
+          </vertical>
+        </scan>
+        <range>
+          <min>0.55</min>
+          <max>12.0</max>
+          <resolution>0.01</resolution>
+        </range>
+        <noise>
+          <type>gaussian</type>
+          <mean>0.0</mean>
+          <stddev>0.01</stddev>
+        </noise>
+      </lidar>
+    </sensor>
+  </gazebo>
+
+  <!-- ================================================= -->
+  <!-- GAZEBO HARMONIC PLUGINS (keyboard control via /cmd_vel) -->
+  <!-- ================================================= -->
+
+  <gazebo>
+    <plugin filename="gz-sim-diff-drive-system" name="gz::sim::systems::DiffDrive">
+      <left_joint>front_left_wheel_joint</left_joint>
+      <left_joint>rear_left_wheel_joint</left_joint>
+      <right_joint>front_right_wheel_joint</right_joint>
+      <right_joint>rear_right_wheel_joint</right_joint>
+      <wheel_separation>0.58</wheel_separation>
+      <wheel_radius>0.12</wheel_radius>
+      <odom_publish_frequency>50</odom_publish_frequency>
+      <topic>cmd_vel</topic>
+      <odom_topic>odom</odom_topic>
+      <tf_topic>tf</tf_topic>
+      <frame_id>odom</frame_id>
+      <child_frame_id>base_link</child_frame_id>
+    </plugin>
+
+    <plugin filename="gz-sim-joint-state-publisher-system" name="gz::sim::systems::JointStatePublisher">
+      <topic>joint_states</topic>
+    </plugin>
+  </gazebo>
+
+</robot>

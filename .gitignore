@@ -1,0 +1,15 @@
+# colcon build output (anywhere in the workspace)
+build/
+install/
+log/
+
+# Python
+__pycache__/
+*.pyc
+
+# editors
+.vscode/
+*.swp
+
+# private chat log (kept locally, not uploaded)
+docs/chat_restaurant_robot_2026-12-15.md

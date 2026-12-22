@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#FF8CB8">
+  <title>Table orders</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Her dress: pink, with a white frill along the bottom edge -->
+  <header class="dress">
+    <div class="dress-inner">
+      <svg class="mascot" id="mascot" data-mood="offline" viewBox="0 0 120 120" aria-hidden="true">
+        <!-- twin tails and hair ties -->
+        <circle cx="18" cy="62" r="14" class="hair"/>
+        <circle cx="14" cy="85" r="11" class="hair"/>
+        <circle cx="102" cy="62" r="14" class="hair"/>
+        <circle cx="106" cy="85" r="11" class="hair"/>
+        <circle cx="25" cy="47" r="5" class="bow"/>
+        <circle cx="95" cy="47" r="5" class="bow"/>
+        <!-- hair, then the face on top of it -->
+        <circle cx="60" cy="58" r="41" class="hair"/>
+        <circle cx="60" cy="69" r="36" class="skin"/>
+        <!-- robot ear pieces -->
+        <circle cx="22" cy="73" r="7" class="apron"/>
+        <circle cx="22" cy="73" r="3.5" class="blush-fill"/>
+        <circle cx="98" cy="73" r="7" class="apron"/>
+        <circle cx="98" cy="73" r="3.5" class="blush-fill"/>
+        <!-- eyes: open (waiting, walking) -->
+        <g class="eyes eyes-open">
+          <ellipse cx="46" cy="71" rx="6.5" ry="8" class="eye"/>
+          <ellipse cx="74" cy="71" rx="6.5" ry="8" class="eye"/>
+          <circle cx="48.5" cy="67" r="2.4" class="apron"/>
+          <circle cx="76.5" cy="67" r="2.4" class="apron"/>
+          <circle cx="44" cy="75" r="1.2" class="apron"/>
+          <circle cx="72" cy="75" r="1.2" class="apron"/>
+        </g>
+        <!-- eyes: happy (serving a table) -->
+        <g class="eyes eyes-happy">
+          <path d="M39 73 q7 -9 14 0" class="line eye-line"/>
+          <path d="M67 73 q7 -9 14 0" class="line eye-line"/>
+        </g>
+        <!-- eyes: sleepy (not connected) -->
+        <g class="eyes eyes-sleepy">
+          <path d="M40 72 h12" class="line eye-line"/>
+          <path d="M68 72 h12" class="line eye-line"/>
+        </g>
+        <ellipse cx="36" cy="83" rx="6" ry="3.5" class="blush-fill"/>
+        <ellipse cx="84" cy="83" rx="6" ry="3.5" class="blush-fill"/>
+        <path d="M53 87 q7 6 14 0" class="line smile"/>
+        <!-- hair bow -->
+        <ellipse cx="70" cy="22" rx="8" ry="6" class="bow" transform="rotate(-15 70 22)"/>
+        <ellipse cx="86" cy="22" rx="8" ry="6" class="bow" transform="rotate(15 86 22)"/>
+        <circle cx="78" cy="23" r="4.5" class="bow-dark"/>
+      </svg>
+
+      <div class="status" aria-live="polite">
+        <h1 id="status-title">Connecting…</h1>
+        <p id="status-detail">Looking for the robot.</p>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="floor-wrap">
+    <h2 class="floor-title" id="floor-title">Choose a table</h2>
+
+    <div class="floor" id="floor" role="group" aria-labelledby="floor-title">
+      <!-- The restaurant seen from above, drawn in metres (same coordinates as Gazebo) -->
+      <svg class="floor-art" viewBox="-3 -7 16 14" preserveAspectRatio="none" aria-hidden="true">
+        <g transform="scale(1 -1)">
+          <rect x="-3" y="-7" width="1.5" height="14" class="tiles"/>
+          <rect x="-3" y="3.42" width="1.5" height="0.16" class="wall"/>
+          <rect x="-3" y="-3.58" width="1.5" height="0.16" class="wall"/>
+          <rect x="-1.5" y="-2.5" width="0.6" height="5" rx="0.12" class="counter"/>
+          <rect x="-0.6" y="-0.45" width="1.2" height="0.9" rx="0.12" class="pad"/>
+          <rect x="2.75" y="1.5" width="9.5" height="1" rx="0.5" class="carpet"/>
+          <rect x="2.75" y="-2.5" width="9.5" height="1" rx="0.5" class="carpet"/>
+          <rect x="1.4" y="6" width="1.6" height="0.6" rx="0.12" class="counter"/>
+          <rect x="5" y="6.8" width="1.5" height="0.2" class="glass"/>
+          <rect x="12.82" y="-7" width="0.18" height="14" class="glass"/>
+          <circle cx="12.4" cy="6.4" r="0.32" class="plant"/>
+          <circle cx="12.4" cy="-6.4" r="0.32" class="plant"/>
+          <circle cx="-0.6" cy="6.4" r="0.32" class="plant"/>
+          <circle cx="-0.6" cy="-6.4" r="0.32" class="plant"/>
+          <circle cx="7" cy="6.5" r="0.32" class="plant"/>
+          <circle cx="9.5" cy="-6.5" r="0.32" class="plant"/>
+        </g>
+      </svg>
+      <span class="kitchen-label">Kitchen</span>
+
+      <!-- table buttons are added here by app.js, from tables.yaml -->
+
+      <div class="robot" id="robot" hidden>
+        <div class="heading" id="robot-heading"></div>
+        <svg class="head" viewBox="0 0 40 40" aria-hidden="true">
+          <circle cx="6" cy="22" r="5" class="hair"/>
+          <circle cx="34" cy="22" r="5" class="hair"/>
+          <circle cx="20" cy="19" r="14" class="hair"/>
+          <circle cx="20" cy="23" r="12" class="skin"/>
+          <circle cx="15.5" cy="23.5" r="2.2" class="eye"/>
+          <circle cx="24.5" cy="23.5" r="2.2" class="eye"/>
+          <ellipse cx="12.5" cy="28" rx="2" ry="1.2" class="blush-fill"/>
+          <ellipse cx="27.5" cy="28" rx="2" ry="1.2" class="blush-fill"/>
+          <circle cx="26" cy="6.5" r="2.6" class="bow"/>
+          <circle cx="31" cy="6.5" r="2.6" class="bow"/>
+        </svg>
+      </div>
+
+      <p class="floor-note" id="floor-note" hidden>Start the simulation to see her on the map.</p>
+    </div>
+    </div>
+  </main>
+
+  <dialog class="sheet" id="confirm" aria-labelledby="confirm-title">
+    <form method="dialog">
+      <h2 id="confirm-title">Table</h2>
+      <p id="confirm-text">She'll bring the order from the kitchen.</p>
+      <div class="actions">
+        <button value="cancel" class="secondary">Cancel</button>
+        <button value="send" class="primary" id="confirm-send">Send</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>

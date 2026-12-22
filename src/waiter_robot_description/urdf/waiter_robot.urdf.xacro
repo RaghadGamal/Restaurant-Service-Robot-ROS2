@@ -4,7 +4,7 @@
 
   The model is split into small files:
     common.xacro  colours and small helper macros (sphere, cylinder, box, inertia)
-    base.xacro    base_footprint, the dress (skirt) and the 4 wheels
+    base.xacro    base_footprint, the dress (skirt), 2 drive wheels, 2 casters
     body.xacro    torso, head, arms and the serving tray
     lidar.xacro   the 360 degree lidar
     gazebo.xacro  Gazebo plugins: diff drive and joint states

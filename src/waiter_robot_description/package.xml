@@ -3,7 +3,7 @@
 <package format="3">
   <name>waiter_robot_description</name>
   <version>0.1.0</version>
-  <description>Robot model (xacro/URDF) of the restaurant waiter robot: a humanoid waitress on a 4-wheel base, with a 360 degree lidar.</description>
+  <description>Robot model (xacro/URDF) of the restaurant waiter robot: a humanoid waitress on a 2-wheel base (plus 2 ball casters), with a 360 degree lidar.</description>
   <maintainer email="hassan@todo.todo">hassan</maintainer>
   <license>Apache-2.0</license>
 

@@ -3,8 +3,8 @@
 A waitress robot that delivers orders to the tables of a simulated restaurant.
 Built with **ROS 2 Jazzy** and **Gazebo Harmonic**.
 
-> 🚧 **Work in progress.** The restaurant, the robot and its lidar are done.
-> Navigation and the ordering UI are being built now (see the [Roadmap](#roadmap)).
+> 🚧 **Work in progress.** The restaurant, the robot, its lidar and the order page are done.
+> Delivering an order end to end is being built now (see the [Roadmap](#roadmap)).
 
 <p align="center">
   <img src="docs/images/robot.png" alt="The waitress robot holding a serving tray" width="380">
@@ -28,8 +28,16 @@ Built with **ROS 2 Jazzy** and **Gazebo Harmonic**.
 ### The robot (`waiter_robot_description`)
 - A humanoid waitress on a wheeled base: ruffled dress, apron, twin tails and a serving tray with coffee and cake.
 - Written in **xacro**, split into small files (base, body, lidar, Gazebo plugins), with macros for the repeated parts (wheels, arms, eyes).
-- **Drive:** 4-wheel diff drive (Gazebo `DiffDrive` plugin), controlled with `/cmd_vel`.
+- **Drive:** 2 drive wheels plus 2 ball casters hidden under the dress (Gazebo `DiffDrive` plugin), controlled with `/cmd_vel`. She turns in place without skidding, so `/odom` stays accurate.
 - **Lidar:** a 360° `gpu_lidar` 20 cm above the floor: 1080 points per scan, 0.55–12 m range, 10 Hz, on `/scan`.
+
+### The order page (`restaurant_ui`)
+
+<p align="center"><img src="docs/images/order_page.png" alt="The order page on a phone: her face shows she is on her way to table 5, and a map of the restaurant shows where she is" width="300"></p>
+
+- A web page that works on a phone: tap a table on the map of the restaurant to send her an order (`/order`).
+- Her face at the top shows what she is doing (`/robot_status`), and she moves on the map in real time (`/odom`).
+- No extra software: a small ROS node serves the page itself.
 
 ### Navigation (`restaurant_navigation`)
 - **`astar_planner`**: an 8-connected grid A\* planner with line-of-sight smoothing. It takes a start, a goal and 3 obstacles, and publishes waypoints.
@@ -66,7 +74,13 @@ ros2 launch restaurant_gazebo restaurant_sim.launch.py
 ```
 Add `gui:=false` to run it without the Gazebo window.
 
-**Drive by hand** (in a second terminal): use `i` `j` `l` `,` to move and `k` to stop.
+**Open the order page** (in a second terminal):
+```bash
+ros2 run restaurant_ui order_ui
+```
+Then open http://localhost:8080 on this computer, or the address it prints on a phone connected to the same Wi-Fi.
+
+**Drive by hand** (in another terminal): use `i` `j` `l` `,` to move and `k` to stop.
 ```bash
 ros2 run teleop_twist_keyboard teleop_twist_keyboard
 ```
@@ -112,6 +126,8 @@ Home / kitchen pickup point: **(0, 0)**.
 | `/tf`, `/joint_states`, `/clock` | | Gazebo → ROS | `odom` → `base_footprint`, wheel joints, sim time |
 | `/positions` | `std_msgs/Float64MultiArray` | you → `astar_planner` | Start, goal, 3 obstacles |
 | `/final_waypoints` | `std_msgs/String` (JSON) | `astar_planner` → `go_to_goal` | Planned waypoints |
+| `/order` | `std_msgs/Int32` | `order_ui` → delivery manager | Table number of a new order |
+| `/robot_status` | `std_msgs/String` | delivery manager → `order_ui` | `IDLE`, `GOING_TO_TABLE <n>`, `AT_TABLE <n>` or `RETURNING` |
 
 ## Project structure
 
@@ -121,7 +137,7 @@ src/
 │   └── urdf/
 │       ├── waiter_robot.urdf.xacro   # main file: includes the parts below
 │       ├── common.xacro              # colours + shape macros
-│       ├── base.xacro                # dress + 4 wheels
+│       ├── base.xacro                # dress, 2 drive wheels, 2 casters
 │       ├── body.xacro                # torso, head, arms, tray
 │       ├── lidar.xacro               # 360° lidar
 │       └── gazebo.xacro              # diff drive + joint states plugins
@@ -129,6 +145,9 @@ src/
 │   ├── worlds/restaurant.sdf         # the restaurant (9 tables)
 │   ├── launch/restaurant_sim.launch.py
 │   └── config/ros_gz_bridge.yaml     # ROS <-> Gazebo topics
+├── restaurant_ui/                # order page for phones
+│   ├── restaurant_ui/order_ui.py     # web server + ROS node
+│   └── web/                          # index.html, style.css, app.js
 └── restaurant_navigation/        # navigation nodes
     ├── restaurant_navigation/
     │   ├── astar_planner.py
@@ -138,7 +157,8 @@ src/
 
 ## Known issues
 
-- **Odometry drifts when turning.** The base has 4 wheels, so it skids sideways to turn, and `/odom` assumes the wheels don't slip. In a test, the robot really turned 121° while `/odom` reported −84°. Because `go_to_goal` trusts `/odom`, it can stop in the wrong place. Planned fix: 2 drive wheels plus 2 casters.
+- **No delivery manager yet.** The order page publishes `/order`, but nothing acts on it yet, so she doesn't move when you send an order.
+- **Odometry drifts slowly.** Turning in place is accurate, but after driving a 1 m square her heading was about 5° off. Lidar localization can correct this later.
 - **A\* only knows 3 round obstacles.** It doesn't know about the walls, the kitchen or the other tables. `clearance` must cover a whole table plus the robot (about 1.75 m).
 - **`go_to_goal` assumes the start is (0, 0).** It shifts every waypoint by the start point, so planning from another position (for example a table back to home) needs a fix first.
 - **Running from the snap version of VS Code** crashes the Gazebo window. Launch from a normal terminal.
@@ -148,9 +168,10 @@ src/
 - [x] Restaurant world with 9 numbered tables
 - [x] Waitress robot with diff drive
 - [x] 360° lidar; tables visible as solid boxes
-- [ ] Reliable odometry (2 drive wheels + casters)
+- [x] Reliable odometry (2 drive wheels + casters)
 - [ ] Navigate to any table with A\* + go-to-goal
-- [ ] UI to choose a table number and send the order
+- [x] UI to choose a table number and send the order
+- [ ] Delivery manager: turn an order into a trip to the table and back
 - [ ] Deliver the order, then return to the kitchen with A\*
 
 ## License

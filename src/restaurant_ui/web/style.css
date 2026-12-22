@@ -1,0 +1,351 @@
+/* Colours are taken from the robot herself (see waiter_robot_description/urdf/common.xacro). */
+:root {
+  --dress: #FF8CB8;      /* her dress */
+  --blush: #FFD3E2;      /* light pink: sleeves, cheeks */
+  --bow: #D11F58;        /* her bows */
+  --bow-dark: #9E1442;
+  --ink: #4A2414;        /* her hair: used for text instead of black */
+  --apron: #FFFFFF;      /* her apron and frills */
+  --skin: #FFDEC9;
+  --eye: #2A1640;
+  --floor: #F3DDBF;      /* the restaurant floor */
+  --plank: #EBCFA8;
+  --chair: #C69467;
+  --page: #FFF6F9;
+  --font: 'Fredoka', 'Nunito', 'Varela Round', ui-rounded, system-ui, sans-serif;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--page);
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: 16px;
+  line-height: 1.45;
+}
+
+/* ---------- header: her dress with a scalloped white frill ---------- */
+
+.dress {
+  position: relative;
+  background: var(--dress);
+  padding: 20px 20px 26px;
+  margin-bottom: 34px;
+}
+
+.dress::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 100%;
+  height: 15px;
+  background:
+    radial-gradient(circle at 15px 0, var(--dress) 0 10.5px, var(--apron) 11px 15px, transparent 15.5px)
+    0 0 / 30px 15px repeat-x;
+}
+
+.dress-inner {
+  max-width: 760px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.mascot {
+  width: 104px;
+  height: 104px;
+  flex: none;
+}
+
+.status h1 {
+  margin: 0;
+  font-size: 1.75rem;
+  font-weight: 600;
+  line-height: 1.15;
+}
+
+.status p {
+  margin: 6px 0 0;
+  font-size: 1.05rem;
+  max-width: 34ch;
+}
+
+/* mascot parts */
+.hair { fill: var(--ink); }
+.skin { fill: var(--skin); }
+.apron { fill: var(--apron); }
+.eye { fill: var(--eye); }
+.bow { fill: var(--bow); }
+.bow-dark { fill: var(--bow-dark); }
+.blush-fill { fill: #FF9DB8; }
+.line { fill: none; stroke-linecap: round; stroke-width: 3.5; }
+.eye-line { stroke: var(--eye); }
+.smile { stroke: var(--bow); stroke-width: 3; }
+
+/* her face changes with what she is doing */
+.eyes { display: none; }
+.mascot[data-mood="idle"] .eyes-open,
+.mascot[data-mood="moving"] .eyes-open,
+.mascot[data-mood="serving"] .eyes-happy,
+.mascot[data-mood="offline"] .eyes-sleepy { display: inline; }
+.mascot[data-mood="moving"] { animation: bob 1.1s ease-in-out infinite; }
+
+@keyframes bob {
+  50% { transform: translateY(-4px); }
+}
+
+/* ---------- the restaurant floor ---------- */
+
+main {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 0 16px 40px;
+}
+
+/* the whole restaurant always fits on the screen: as wide as possible, but no
+   taller than the space left under the header */
+.floor-wrap {
+  width: min(100%, calc((100svh - 250px) * 16 / 14));
+  min-width: min(100%, 300px);
+  margin: 0 auto;
+}
+
+.floor-title {
+  margin: 0 0 10px;
+  font-size: 1.25rem;
+  font-weight: 500;
+}
+
+.floor {
+  position: relative;
+  aspect-ratio: 16 / 14;
+  background: repeating-linear-gradient(90deg, var(--floor) 0 26px, var(--plank) 26px 27px);
+  border: 6px solid var(--apron);
+  border-radius: 24px;
+  box-shadow: 0 0 0 2px var(--blush);
+  overflow: hidden;
+}
+
+.floor-art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.tiles { fill: #FBEFF3; }
+.wall { fill: #E8D5DC; }
+.counter { fill: #8A5A3C; }
+.pad { fill: #FFD45E; }
+.carpet { fill: var(--dress); opacity: 0.35; }
+.glass { fill: #A9D6F2; }
+.plant { fill: #5FA86A; }
+
+.kitchen-label {
+  position: absolute;
+  left: 4.7%;
+  top: 50%;
+  transform: translate(-50%, -50%) rotate(-90deg);
+  font-size: 0.85rem;
+  font-weight: 500;
+}
+
+/* a table button: chairs above and below, tabletop with the number */
+.table {
+  position: absolute;
+  width: 15%;
+  height: 22%;
+  transform: translate(-50%, -50%);
+  display: grid;
+  grid-template-rows: 1fr 2.6fr 1fr;
+  justify-items: center;
+  align-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 14px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.chairs {
+  display: flex;
+  gap: 14%;
+  width: 66%;
+  height: 58%;
+}
+
+.chair {
+  flex: 1;
+  border-radius: 999px;
+  background: var(--chair);
+}
+
+.tabletop {
+  display: grid;
+  place-items: center;
+  width: 66%;
+  height: 100%;
+  border-radius: 12px;
+  background: var(--apron);
+  box-shadow: 0 3px 0 #E0BC92;
+  font-size: clamp(1.1rem, 4.4vw, 1.75rem);
+  font-weight: 600;
+  transition: transform 0.08s;
+}
+
+.table:hover .tabletop { background: #FFF0F5; }
+.table:active .tabletop { transform: translateY(2px); box-shadow: 0 1px 0 #E0BC92; }
+.table:focus-visible { outline: 3px solid var(--bow); outline-offset: 2px; }
+
+/* the table she is going to / serving */
+.table.is-target .tabletop {
+  background: var(--bow);
+  color: var(--apron);
+  box-shadow: 0 3px 0 var(--bow-dark);
+}
+
+.table.is-target.is-active .tabletop { animation: ring 1.6s ease-in-out infinite; }
+
+@keyframes ring {
+  50% { box-shadow: 0 3px 0 var(--bow-dark), 0 0 0 7px rgba(209, 31, 88, 0.25); }
+}
+
+/* the robot on the map */
+.robot {
+  position: absolute;
+  z-index: 2;
+  width: 10%;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  transition: left 0.5s linear, top 0.5s linear;
+  pointer-events: none;
+}
+
+.robot .head {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 2px 0 rgba(74, 36, 20, 0.25));
+}
+
+/* small red arrow around her that shows which way she is facing */
+.robot .heading {
+  position: absolute;
+  inset: -16%;
+  transition: transform 0.5s linear;
+}
+
+.robot .heading::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  right: -4px;
+  transform: translateY(-50%);
+  border: 6px solid transparent;
+  border-right: 0;
+  border-left: 9px solid var(--bow);
+}
+
+.floor-note {
+  position: absolute;
+  left: 50%;
+  bottom: 5%;
+  z-index: 3;
+  max-width: 90%;
+  margin: 0;
+  padding: 6px 14px;
+  transform: translateX(-50%);
+  border-radius: 999px;
+  background: var(--apron);
+  font-size: 0.9rem;
+  text-align: center;
+}
+
+/* ---------- confirm sheet ---------- */
+
+.sheet {
+  width: min(100%, 460px);
+  margin: auto auto 0;
+  padding: 24px 22px 22px;
+  border: 0;
+  border-radius: 26px 26px 0 0;
+  background: var(--apron);
+  color: var(--ink);
+  font-family: var(--font);
+}
+
+.sheet[open] { animation: sheet-up 0.22s ease-out; }
+.sheet::backdrop { background: rgba(74, 36, 20, 0.35); }
+
+@keyframes sheet-up {
+  from { transform: translateY(40px); opacity: 0; }
+}
+
+.sheet h2 {
+  margin: 0 0 6px;
+  font-size: 1.6rem;
+  font-weight: 600;
+}
+
+.sheet p { margin: 0; font-size: 1.05rem; }
+
+.actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.actions button {
+  flex: 1;
+  min-height: 50px;
+  border: 0;
+  border-radius: 999px;
+  font: inherit;
+  font-size: 1.05rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.actions button:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+.primary { background: var(--bow); color: var(--apron); }
+.secondary { background: var(--blush); color: var(--ink); }
+
+@media (min-width: 600px) {
+  .sheet { margin: auto; border-radius: 26px; }
+}
+
+/* ---------- toast ---------- */
+
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: 20px;
+  z-index: 10;
+  max-width: min(92vw, 440px);
+  padding: 12px 18px;
+  border-radius: 18px;
+  background: var(--ink);
+  color: var(--apron);
+  font-size: 1rem;
+  transform: translate(-50%, 200%);
+  transition: transform 0.25s ease-out;
+}
+
+.toast.show { transform: translate(-50%, 0); }
+
+@media (max-width: 420px) {
+  .mascot { width: 84px; height: 84px; }
+  .status h1 { font-size: 1.45rem; }
+  .status p { font-size: 0.98rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}

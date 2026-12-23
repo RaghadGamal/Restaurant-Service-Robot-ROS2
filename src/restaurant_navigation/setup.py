@@ -19,7 +19,7 @@ setup(
     zip_safe=True,
     maintainer='raghad',
     maintainer_email='raghad@todo.todo',
-    description='Delivery manager, A* planner and go-to-goal controller for the waiter robot.',
+    description='Delivery manager, A* planner and go-to-goal controller for Lucy.',
     license='Apache-2.0',
     extras_require={'test': ['pytest']},
     entry_points={

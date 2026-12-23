@@ -3,7 +3,7 @@
 <package format="3">
   <name>restaurant_navigation</name>
   <version>0.1.0</version>
-  <description>Navigation for the waiter robot: a delivery manager, an A* path planner and a go-to-goal controller, plus the table positions.</description>
+  <description>Navigation for Lucy, the RoboBistro waiter robot: a delivery manager, an A* path planner and a go-to-goal controller, plus the table positions.</description>
   <maintainer email="raghad@todo.todo">raghad</maintainer>
   <license>Apache-2.0</license>
 

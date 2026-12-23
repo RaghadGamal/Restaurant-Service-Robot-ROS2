@@ -20,7 +20,7 @@ setup(
     zip_safe=True,
     maintainer='hassan',
     maintainer_email='hassan@todo.todo',
-    description='Gazebo simulation of the restaurant with the waiter robot.',
+    description='Gazebo simulation of RoboBistro with Lucy, the waiter robot.',
     license='Apache-2.0',
     extras_require={'test': ['pytest']},
     entry_points={'console_scripts': []},

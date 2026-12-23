@@ -18,7 +18,7 @@ setup(
     zip_safe=True,
     maintainer='hassan',
     maintainer_email='hassan@todo.todo',
-    description='Robot model (xacro/URDF) of the restaurant waiter robot.',
+    description='Robot model (xacro/URDF) of Lucy, the RoboBistro waiter robot.',
     license='Apache-2.0',
     extras_require={'test': ['pytest']},
     entry_points={'console_scripts': []},

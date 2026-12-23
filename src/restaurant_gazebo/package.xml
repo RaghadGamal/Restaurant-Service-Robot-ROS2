@@ -3,7 +3,7 @@
 <package format="3">
   <name>restaurant_gazebo</name>
   <version>0.1.0</version>
-  <description>Gazebo Harmonic simulation of the restaurant (9 numbered tables) with the waiter robot: world, launch file and ROS-Gazebo bridge.</description>
+  <description>Gazebo Harmonic simulation of RoboBistro (9 numbered tables) with Lucy, the waiter robot: world, launch file and ROS-Gazebo bridge.</description>
   <maintainer email="hassan@todo.todo">hassan</maintainer>
   <license>Apache-2.0</license>
 

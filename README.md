@@ -1,31 +1,49 @@
-# Restaurant Service Robot (ROS 2 + Gazebo)
+# RoboBistro 🤖🍰
 
-A waitress robot that delivers orders to the tables of a simulated restaurant.
-Built with **ROS 2 Jazzy** and **Gazebo Harmonic**.
+**Imagine a restaurant where every bit of service is done by robots.** You sit down, tap your table
+number on your phone, and a robot waitress brings the order from the kitchen to your table, then
+goes back to wait for the next one. No waiter takes the order and no one carries the plates.
 
-> 🚧 **Work in progress.** Ordering from the page, delivering to the table and coming back
-> to the kitchen work end to end in simulation. See the [Roadmap](#roadmap) for what's next.
+RoboBistro is that system, built and running in simulation: a full restaurant with 9 tables, and
+**Lucy**, the robot waitress who serves them. It's built with **ROS 2 Jazzy** and **Gazebo Harmonic**.
 
 <p align="center">
-  <img src="docs/images/robot.png" alt="The waitress robot holding a serving tray" width="380">
-  <img src="docs/images/restaurant_top_view.png" alt="Top view of the restaurant with 9 tables" width="380">
+  <img src="docs/images/robot.png" alt="Lucy, the robot waitress, holding a serving tray" width="380">
+  <img src="docs/images/restaurant_top_view.png" alt="Top view of RoboBistro with its 9 tables" width="380">
 </p>
 
-## The idea
+## How an order works
 
-1. A customer or waiter picks a **table number** in a UI.
-2. The robot learns there is an order, plans a path with **A\*** and drives to that table with a **go-to-goal** controller.
-3. It hands over the order, then plans a path back to the kitchen and returns home.
+1. **You order.** Open the order page on your phone and tap your table on the map.
+2. **Lucy plans her route.** The delivery manager sends the trip to an **A\*** planner: start = the kitchen, goal = your table, obstacles = the other 8 tables.
+3. **Lucy drives to you.** A **go-to-goal** controller follows the path, using her odometry as feedback.
+4. **Lucy serves you.** She waits at your table so you can take the order from her tray.
+5. **Lucy goes back.** She plans a new path back to the kitchen and is ready for the next order. Orders that come in while she's busy wait in a queue.
+
+The order page shows all of this live: her face changes with what she's doing, and you can watch her move on the map.
+
+## Quick start
+
+```bash
+# after building (see Requirements and Build below), in every terminal: source install/setup.bash
+ros2 launch restaurant_gazebo restaurant_sim.launch.py      # terminal 1: the restaurant and Lucy
+ros2 launch restaurant_navigation delivery.launch.py        # terminal 2: Lucy's brain
+ros2 run restaurant_ui order_ui                             # terminal 3: the order page
+```
+Open http://localhost:8080 and tap a table.
+
+> 🚧 **Work in progress.** Ordering, delivering and returning to the kitchen work end to end in
+> simulation. Next up: having Lucy stop for people in her way. See the [Roadmap](#roadmap).
 
 ## What's in the project
 
-### The restaurant world (`restaurant_gazebo`)
+### The restaurant (`restaurant_gazebo`)
 - A 16 × 14 m room with **9 numbered tables** in a 3 × 3 grid. Each table has 4 chairs, plates and a number sign.
-- A kitchen with a **serving counter**, where the robot picks up orders. The robot's home is the yellow pad in front of it, at (0, 0).
+- A kitchen with a **serving counter**, where Lucy picks up orders. Her home is the yellow pad in front of it, at (0, 0).
 - Walls, a glass door, a window, plants, paintings and ceiling lights.
-- Each table has one **box collision** that the lidar can see, so the robot sees the table as one solid obstacle and not just thin legs.
+- Each table has one **box collision** that the lidar can see, so Lucy sees the table as one solid obstacle and not just thin legs.
 
-### The robot (`waiter_robot_description`)
+### Lucy, the robot waitress (`waiter_robot_description`)
 - A humanoid waitress on a wheeled base: ruffled dress, apron, twin tails and a serving tray with coffee and cake.
 - Written in **xacro**, split into small files (base, body, lidar, Gazebo plugins), with macros for the repeated parts (wheels, arms, eyes).
 - **Drive:** 2 drive wheels plus 2 ball casters hidden under the dress (Gazebo `DiffDrive` plugin), controlled with `/cmd_vel`. The wheels touch the floor at one point each, so `/odom` matches her real position (tested: 0.00 m error after 8 legs with turns).
@@ -33,16 +51,16 @@ Built with **ROS 2 Jazzy** and **Gazebo Harmonic**.
 
 ### The order page (`restaurant_ui`)
 
-<p align="center"><img src="docs/images/order_page.png" alt="The order page on a phone: her face shows she is on her way to table 5, and a map of the restaurant shows where she is" width="300"></p>
+<p align="center"><img src="docs/images/order_page.png" alt="The order page on a phone: Lucy's face shows she is on her way to table 5, and a map of the restaurant shows where she is" width="300"></p>
 
-- A web page that works on a phone: tap a table on the map of the restaurant to send her an order (`/order`).
+- A web page that works on a phone: tap a table on the map of the restaurant to send Lucy an order (`/order`).
 - Her face at the top shows what she is doing (`/robot_status`), and she moves on the map in real time (`/odom`).
 - No extra software: a small ROS node serves the page itself.
 
 ### Navigation (`restaurant_navigation`)
 
 ```
-order page ──/order──► delivery_manager ──/positions──► astar_planner ──/final_waypoints──► go_to_goal ──/cmd_vel──► robot
+order page ──/order──► delivery_manager ──/positions──► astar_planner ──/final_waypoints──► go_to_goal ──/cmd_vel──► Lucy
                              ▲                                                                 │  ▲
                              └────────────────────────── /goal_reached ────────────────────────┘  └── /odom
 ```
@@ -88,11 +106,6 @@ ros2 run restaurant_ui order_ui
 ```
 Then open http://localhost:8080 on this computer, or the address it prints on a phone connected to the same Wi-Fi.
 
-**Drive by hand** (in another terminal): use `i` `j` `l` `,` to move and `k` to stop.
-```bash
-ros2 run teleop_twist_keyboard teleop_twist_keyboard
-```
-
 **Start deliveries** (in another terminal): runs `delivery_manager`, `astar_planner` and `go_to_goal`.
 ```bash
 ros2 launch restaurant_navigation delivery.launch.py
@@ -100,6 +113,11 @@ ros2 launch restaurant_navigation delivery.launch.py
 Now tap a table on the order page, or send an order from the terminal:
 ```bash
 ros2 topic pub --once /order std_msgs/msg/Int32 "{data: 5}"
+```
+
+**Drive Lucy by hand** (instead of the delivery manager): use `i` `j` `l` `,` to move and `k` to stop.
+```bash
+ros2 run teleop_twist_keyboard teleop_twist_keyboard
 ```
 
 **Try A\* on its own** (without the delivery manager): `[start_x, start_y, goal_x, goal_y, table_x, table_y, ...]`
@@ -110,7 +128,7 @@ ros2 topic pub --once /positions std_msgs/msg/Float64MultiArray \
 
 ## Table positions
 
-Stored in [`config/tables.yaml`](src/restaurant_navigation/config/tables.yaml). The robot stops on the chair-free side of each table, 0.95 m from its centre.
+Stored in [`config/tables.yaml`](src/restaurant_navigation/config/tables.yaml). Lucy stops on the chair-free side of each table, 0.95 m from its centre.
 
 | Table | Center (x, y) | Robot stops at (x, y) |
 |:---:|:---:|:---:|
@@ -144,7 +162,7 @@ Home / kitchen pickup point: **(0, 0)**.
 
 ```
 src/
-├── waiter_robot_description/     # the robot model
+├── waiter_robot_description/     # Lucy, the robot model
 │   └── urdf/
 │       ├── waiter_robot.urdf.xacro   # main file: includes the parts below
 │       ├── common.xacro              # colours + shape macros
@@ -178,7 +196,7 @@ src/
 ## Roadmap
 
 - [x] Restaurant world with 9 numbered tables
-- [x] Waitress robot with diff drive
+- [x] Lucy, the waitress robot, with diff drive
 - [x] 360° lidar; tables visible as solid boxes
 - [x] Reliable odometry (2 drive wheels + casters)
 - [x] Navigate to any table with A\* + go-to-goal

@@ -3,7 +3,7 @@
 <package format="3">
   <name>restaurant_ui</name>
   <version>0.1.0</version>
-  <description>Web page (works on a phone) for sending table orders to the waiter robot and seeing her on a live map of the restaurant.</description>
+  <description>Web page (works on a phone) for sending table orders to Lucy and seeing her on a live map of RoboBistro.</description>
   <maintainer email="raghad@todo.todo">raghad</maintainer>
   <license>Apache-2.0</license>
 

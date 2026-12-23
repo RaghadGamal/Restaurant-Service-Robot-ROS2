@@ -61,8 +61,17 @@ body {
   flex: none;
 }
 
+.status .brand {
+  margin: 0 0 2px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--bow-dark);
+  letter-spacing: 0.02em;
+}
+
 .status h1 {
   margin: 0;
+  text-wrap: balance;
   font-size: 1.75rem;
   font-weight: 600;
   line-height: 1.15;

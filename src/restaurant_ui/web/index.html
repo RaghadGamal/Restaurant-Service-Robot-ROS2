@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#FF8CB8">
-  <title>Table orders</title>
+  <title>RoboBistro: order with Lucy</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&display=swap">
@@ -59,9 +59,12 @@
         <circle cx="78" cy="23" r="4.5" class="bow-dark"/>
       </svg>
 
-      <div class="status" aria-live="polite">
-        <h1 id="status-title">Connecting…</h1>
-        <p id="status-detail">Looking for the robot.</p>
+      <div class="status">
+        <p class="brand">Lucy at RoboBistro</p>
+        <div aria-live="polite">
+          <h1 id="status-title">Connecting…</h1>
+          <p id="status-detail">Looking for Lucy.</p>
+        </div>
       </div>
     </div>
   </header>
@@ -112,7 +115,7 @@
         </svg>
       </div>
 
-      <p class="floor-note" id="floor-note" hidden>Start the simulation to see her on the map.</p>
+      <p class="floor-note" id="floor-note" hidden>Start the simulation to see Lucy on the map.</p>
     </div>
     </div>
   </main>
@@ -120,7 +123,7 @@
   <dialog class="sheet" id="confirm" aria-labelledby="confirm-title">
     <form method="dialog">
       <h2 id="confirm-title">Table</h2>
-      <p id="confirm-text">She'll bring the order from the kitchen.</p>
+      <p id="confirm-text">Lucy will bring the order from the kitchen.</p>
       <div class="actions">
         <button value="cancel" class="secondary">Cancel</button>
         <button value="send" class="primary" id="confirm-send">Send</button>

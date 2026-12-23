@@ -53,7 +53,7 @@ def generate_launch_description():
     spawn_robot = Node(
         package='ros_gz_sim',
         executable='create',
-        arguments=['-topic', 'robot_description', '-name', 'waiter_robot', '-z', '0.1'],
+        arguments=['-topic', 'robot_description', '-name', 'lucy', '-z', '0.1'],
         output='screen',
     )
 

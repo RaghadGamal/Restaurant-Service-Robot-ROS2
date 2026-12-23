@@ -59,14 +59,14 @@ function describe(state) {
   }
   if (!state.manager) {
     return { title: 'Delivery manager not running',
-             detail: "Orders are sent, but she won't move until the delivery manager starts.",
+             detail: "Orders are sent, but Lucy won't move until the delivery manager starts.",
              mood: 'offline', table: state.lastOrder, active: false };
   }
   const [word, number] = (state.status || '').split(' ');
   const n = Number(number);
   switch (word) {
     case 'IDLE':
-      return { title: 'Waiting at the kitchen', detail: 'Tap a table to send her an order.',
+      return { title: 'Ready in the kitchen', detail: 'Tap a table to send her an order.',
                mood: 'idle', table: null, active: false };
     case 'GOING_TO_TABLE':
       return { title: `On her way to table ${n}`, detail: 'Carrying the order from the kitchen.',
@@ -122,7 +122,7 @@ async function poll() {
 function openConfirm(number) {
   chosenTable = number;
   els.dialogTitle.textContent = `Table ${number}`;
-  els.dialogText.textContent = `She'll bring the order from the kitchen to table ${number}.`;
+  els.dialogText.textContent = `Lucy will bring the order from the kitchen to table ${number}.`;
   els.dialogSend.textContent = `Send to table ${number}`;
   els.dialog.returnValue = '';
   els.dialog.showModal();
@@ -143,7 +143,7 @@ async function sendOrder(number) {
     if (!reply.ok) {
       showToast(reply.error);
     } else if (reply.listeners === 0) {
-      showToast(`Order sent to table ${number}. No delivery manager is running yet, so she won't move.`);
+      showToast(`Order sent to table ${number}. The delivery manager isn't running, so Lucy won't move.`);
     } else {
       showToast(`Order sent to table ${number}`);
     }

@@ -18,7 +18,7 @@ setup(
     zip_safe=True,
     maintainer='raghad',
     maintainer_email='raghad@todo.todo',
-    description='Web page for sending table orders to the waiter robot.',
+    description='Web page for sending table orders to Lucy.',
     license='Apache-2.0',
     extras_require={'test': ['pytest']},
     entry_points={

@@ -1,4 +1,14 @@
 #!/usr/bin/env python3
+"""
+Drive the robot along a list of waypoints.
+
+Topics:
+    subscribes  final_waypoints  std_msgs/String    JSON list [{"x": .., "y": ..}, ...]
+                                                    from astar_planner
+    subscribes  /odom            nav_msgs/Odometry  where the robot is (feedback)
+    publishes   /cmd_vel         geometry_msgs/Twist
+    publishes   /goal_reached    std_msgs/Bool      True once the last waypoint is reached
+"""
 
 import json
 import math
@@ -7,8 +17,7 @@ from geometry_msgs.msg import Twist
 from nav_msgs.msg import Odometry
 import rclpy
 from rclpy.node import Node
-from rclpy.qos import DurabilityPolicy, QoSProfile, ReliabilityPolicy
-from std_msgs.msg import String
+from std_msgs.msg import Bool, String
 
 
 class GoToGoal(Node):
@@ -28,22 +37,14 @@ class GoToGoal(Node):
         # =====================================================
         self.waypoints_list = []
         self.wp_index = 1
-        self.cam_x0 = 0.0
-        self.cam_y0 = 0.0
         self.waypoints_loaded = False
-        self.last_waypoints_json = None
 
-        # Latched QoS: get the plan even if the planner started first
-        latched = QoSProfile(
-            depth=1,
-            reliability=ReliabilityPolicy.RELIABLE,
-            durability=DurabilityPolicy.TRANSIENT_LOCAL,
-        )
+        # Every new plan starts a new trip (delivery_manager sends one per trip).
         self.wp_sub = self.create_subscription(
             String,
             'final_waypoints',
             self.waypoints_callback,
-            latched
+            10
         )
 
         # =====================================================
@@ -52,11 +53,12 @@ class GoToGoal(Node):
         self.K_LINEAR = 1.0
         self.K_ANGULAR = 0.5
 
-        self.MAX_LINEAR = 0.2        # Burger max is about 0.22 m/s
-        self.MAX_ANGULAR = 0.5
+        self.MAX_LINEAR = 1.0       # m/s
+        self.MAX_ANGULAR = 1.0
         self.GOAL_TOLERANCE = 0.1
-        # Don't move forward when robot is pointing too far from the goal
-        self.MAX_HEADING_ERROR = math.radians(45.0)
+        # Turn in place until the robot points (almost) at the waypoint, then drive.
+        # This keeps the robot on the straight lines A* planned between tables.
+        self.MAX_HEADING_ERROR = math.radians(10.0)
 
         # =====================================================
         # ROBOT STATE
@@ -83,6 +85,13 @@ class GoToGoal(Node):
             10
         )
 
+        # Tells delivery_manager that the robot arrived at the end of the path
+        self.reached_pub = self.create_publisher(
+            Bool,
+            '/goal_reached',
+            10
+        )
+
         self.timer = self.create_timer(
             0.05,
             self.control_loop
@@ -97,24 +106,16 @@ class GoToGoal(Node):
     # =========================================================
     def waypoints_callback(self, msg):
 
-        # The same plan can arrive more than once. Ignore repeats,
-        # otherwise the robot would restart from waypoint 1 every time.
-        if msg.data == self.last_waypoints_json:
-            return
-
         try:
             data = json.loads(msg.data)
 
             if len(data) < 2:
-                self.get_logger().error('Not enough waypoints!')
+                # astar_planner sends an empty list when it finds no path
+                self.get_logger().error('No path to follow (empty plan).')
                 return
 
-            self.last_waypoints_json = msg.data
-
-            # Waypoints are in the start-marker frame, so data[0] is (0, 0).
-            self.cam_x0 = data[0]['x']
-            self.cam_y0 = data[0]['y']
-
+            # Waypoints are in the same frame as /odom (the world), so they are
+            # used as they are. data[0] is the start, so driving begins at data[1].
             self.waypoints_list = data
             self.wp_index = 1
             self.waypoints_loaded = True
@@ -134,6 +135,7 @@ class GoToGoal(Node):
         if self.wp_index >= len(self.waypoints_list):
             self.goal_reached = True
             self.stop_robot()
+            self.reached_pub.publish(Bool(data=True))
             self.get_logger().info('================================')
             self.get_logger().info('ALL WAYPOINTS REACHED!')
             self.get_logger().info('================================')
@@ -141,8 +143,8 @@ class GoToGoal(Node):
 
         target_wp = self.waypoints_list[self.wp_index]
 
-        self.goal_x = target_wp['x'] - self.cam_x0
-        self.goal_y = target_wp['y'] - self.cam_y0
+        self.goal_x = target_wp['x']
+        self.goal_y = target_wp['y']
 
         self.goal_reached = False
 

@@ -7,28 +7,28 @@ home:
 tables:
   1:
     center: [4.0, 4.0]
-    goal: {x: 3.15, y: 4.0, yaw: 0.0}
+    goal: {x: 3.05, y: 4.0, yaw: 0.0}
   2:
     center: [7.5, 4.0]
-    goal: {x: 6.65, y: 4.0, yaw: 0.0}
+    goal: {x: 6.55, y: 4.0, yaw: 0.0}
   3:
     center: [11.0, 4.0]
-    goal: {x: 10.15, y: 4.0, yaw: 0.0}
+    goal: {x: 10.05, y: 4.0, yaw: 0.0}
   4:
     center: [4.0, 0.0]
-    goal: {x: 3.15, y: 0.0, yaw: 0.0}
+    goal: {x: 3.05, y: 0.0, yaw: 0.0}
   5:
     center: [7.5, 0.0]
-    goal: {x: 6.65, y: 0.0, yaw: 0.0}
+    goal: {x: 6.55, y: 0.0, yaw: 0.0}
   6:
     center: [11.0, 0.0]
-    goal: {x: 10.15, y: 0.0, yaw: 0.0}
+    goal: {x: 10.05, y: 0.0, yaw: 0.0}
   7:
     center: [4.0, -4.0]
-    goal: {x: 3.15, y: -4.0, yaw: 0.0}
+    goal: {x: 3.05, y: -4.0, yaw: 0.0}
   8:
     center: [7.5, -4.0]
-    goal: {x: 6.65, y: -4.0, yaw: 0.0}
+    goal: {x: 6.55, y: -4.0, yaw: 0.0}
   9:
     center: [11.0, -4.0]
-    goal: {x: 10.15, y: -4.0, yaw: 0.0}
+    goal: {x: 10.05, y: -4.0, yaw: 0.0}

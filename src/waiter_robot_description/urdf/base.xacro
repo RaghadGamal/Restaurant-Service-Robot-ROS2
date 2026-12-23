@@ -76,9 +76,14 @@
       <!-- pink hub -->
       <xacro:cylinder_visual xyz="0 0 0" rpy="1.5708 0 0" radius="0.06"
                              length="0.085" material="light_pink"/>
+      <!-- A sphere touches the floor at one point, right under the wheel's centre,
+           so the distance between the two contact points is always exactly
+           wheel_separation. With a flat cylinder the contact can move to either
+           edge of the tyre, the robot turns a bit more or less than /odom thinks,
+           and the heading drifts. -->
       <collision>
-        <origin xyz="0 0 0" rpy="1.5708 0 0"/>
-        <geometry><cylinder radius="${wheel_radius}" length="${wheel_width}"/></geometry>
+        <origin xyz="0 0 0" rpy="0 0 0"/>
+        <geometry><sphere radius="${wheel_radius}"/></geometry>
       </collision>
       <xacro:inertial mass="0.5" ixx="0.0036" iyy="0.0036" izz="0.0036"/>
     </link>
